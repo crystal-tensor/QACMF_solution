@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}服务管理 - QACMF{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">服务管理</h1>
+    
+    <!-- 服务状态 -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-server"></i> 系统服务状态</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>服务名称</th>
+                            <th>状态</th>
+                            <th>类型</th>
+                            <th>端口</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for service in services %}
+                        <tr>
+                            <td>
+                                <strong>{{ service.display_name }}</strong>
+                                <br><small class="text-muted">{{ service.name }}</small>
+                            </td>
+                            <td>
+                                {% if service.status == 'running' %}
+                                    <span class="badge bg-success">运行中</span>
+                                {% else %}
+                                    <span class="badge bg-danger">已停止</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if service.get('type') %}
+                                    {{ service.type }}
+                                {% else %}
+                                    Web服务
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if service.get('port') %}
+                                    {{ service.port }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    {% if service.status == 'running' %}
+                                        <button class="btn btn-outline-warning service-action" 
+                                                data-service="{{ service.name }}" 
+                                                data-action="restart">
+                                            <i class="fas fa-redo"></i> 重启
+                                        </button>
+                                        <button class="btn btn-outline-danger service-action" 
+                                                data-service="{{ service.name }}" 
+                                                data-action="stop">
+                                            <i class="fas fa-stop"></i> 停止
+                                        </button>
+                                    {% else %}
+                                        <button class="btn btn-outline-success service-action" 
+                                                data-service="{{ service.name }}" 
+                                                data-action="start">
+                                            <i class="fas fa-play"></i> 启动
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 服务日志 -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-file-alt"></i> 服务日志</h5>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <select class="form-select" id="logTypeSelect">
+                    <option value="application">应用日志</option>
+                    <option value="error">错误日志</option>
+                    <option value="access">访问日志</option>
+                    <option value="security">安全日志</option>
+                </select>
+            </div>
+            <div id="logContainer" class="log-container" style="height: 400px; overflow-y: auto; background: #f8f9fa; padding: 15px; font-family: monospace; border: 1px solid #dee2e6;">
+                <div class="text-center text-muted">
+                    <i class="fas fa-spinner fa-spin"></i> 加载日志中...
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // 服务操作
+    $('.service-action').on('click', function() {
+        var service = $(this).data('service');
+        var action = $(this).data('action');
+        var button = $(this);
+        
+        if (confirm('确定要' + action + '服务 ' + service + ' 吗？')) {
+            button.prop('disabled', true);
+            
+            $.ajax({
+                url: '/admin/system/service/' + service + '/' + action,
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                },
+                success: function(data) {
+                    if (data.status === 'success') {
+                        alert(data.message);
+                        location.reload();
+                    } else {
+                        alert('操作失败：' + data.message);
+                    }
+                },
+                error: function() {
+                    alert('操作失败');
+                },
+                complete: function() {
+                    button.prop('disabled', false);
+                }
+            });
+        }
+    });
+    
+    // 加载日志
+    function loadLogs() {
+        var logType = $('#logTypeSelect').val();
+        
+        $.ajax({
+            url: '/admin/system/logs/' + logType,
+            method: 'GET',
+            success: function(data) {
+                var logHtml = '';
+                if (data.logs && data.logs.length > 0) {
+                    data.logs.forEach(function(line) {
+                        logHtml += '<div class="log-line">' + escapeHtml(line) + '</div>';
+                    });
+                } else {
+                    logHtml = '<div class="text-muted text-center">暂无日志</div>';
+                }
+                $('#logContainer').html(logHtml);
+                // 滚动到底部
+                $('#logContainer').scrollTop($('#logContainer')[0].scrollHeight);
+            },
+            error: function() {
+                $('#logContainer').html('<div class="text-danger text-center">加载日志失败</div>');
+            }
+        });
+    }
+    
+    // 初始加载日志
+    loadLogs();
+    
+    // 日志类型切换
+    $('#logTypeSelect').on('change', loadLogs);
+    
+    // 自动刷新日志
+    setInterval(loadLogs, 30000);
+    
+    function escapeHtml(text) {
+        var map = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        };
+        return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+    }
+});
+</script>
+{% endblock %} 

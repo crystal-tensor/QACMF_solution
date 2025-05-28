@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}{{ submission.name }} - {{ _('提交详情') }} - QACMF{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>{{ submission.name }} <small class="text-muted">v{{ submission.version }}</small></h1>
+        <div>
+            {% if submission.status == 'pending' %}
+                <span class="badge badge-status badge-pending fs-6">{{ _('待审核') }}</span>
+            {% elif submission.status == 'approved' %}
+                <span class="badge badge-status badge-approved fs-6">{{ _('已批准') }}</span>
+            {% elif submission.status == 'rejected' %}
+                <span class="badge badge-status badge-rejected fs-6">{{ _('已拒绝') }}</span>
+            {% elif submission.status == 'revision_needed' %}
+                <span class="badge badge-status badge-revision-needed fs-6">{{ _('需修改') }}</span>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> {{ _('基本信息') }}</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><strong>{{ _('算法类型') }}:</strong></td>
+                            <td><span class="badge bg-secondary">{{ submission.type }}</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>{{ _('提交时间') }}:</strong></td>
+                            <td>{{ submission.submitted_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        </tr>
+                        {% if submission.reviewed_at %}
+                        <tr>
+                            <td><strong>{{ _('审核时间') }}:</strong></td>
+                            <td>{{ submission.reviewed_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if submission.reviewer %}
+                        <tr>
+                            <td><strong>{{ _('审核人') }}:</strong></td>
+                            <td>{{ submission.reviewer.username }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if submission.source_repo %}
+                        <tr>
+                            <td><strong>{{ _('源代码仓库') }}:</strong></td>
+                            <td><a href="{{ submission.source_repo }}" target="_blank">{{ submission.source_repo }}</a></td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+            
+            {% if submission.description %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-file-text"></i> {{ _('算法描述') }}</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ submission.description }}</p>
+                    {% if submission.detailed_description %}
+                        <hr>
+                        <div class="text-muted">
+                            {{ submission.detailed_description | nl2br }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if submission.review_notes %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-comment"></i> {{ _('审核意见') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-{% if submission.status == 'approved' %}success{% elif submission.status == 'rejected' %}danger{% else %}warning{% endif %}">
+                        {{ submission.review_notes | nl2br }}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-tools"></i> {{ _('操作') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if submission.status in ['pending', 'revision_needed'] %}
+                            <a href="{{ url_for('developer.edit_submission', submission_id=submission.id) }}" 
+                               class="btn btn-primary">
+                                <i class="fas fa-edit"></i> {{ _('编辑提交') }}
+                            </a>
+                        {% endif %}
+                        
+                        {% if submission.status == 'approved' %}
+                            <a href="{{ url_for('developer.test_algorithm', submission_id=submission.id) }}" 
+                               class="btn btn-success">
+                                <i class="fas fa-play"></i> {{ _('测试算法') }}
+                            </a>
+                        {% endif %}
+                        
+                        <a href="{{ url_for('developer.submissions') }}" 
+                           class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> {{ _('返回列表') }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            {% if submission.performance_metrics %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-tachometer-alt"></i> {{ _('性能指标') }}</h5>
+                </div>
+                <div class="card-body">
+                    {% set metrics = submission.performance_metrics | from_json %}
+                    {% if metrics.operations_per_second %}
+                        <p><strong>{{ _('吞吐量') }}:</strong> {{ metrics.operations_per_second }} ops/s</p>
+                    {% endif %}
+                    {% if metrics.latency_ms %}
+                        <p><strong>{{ _('延迟') }}:</strong> {{ metrics.latency_ms }} ms</p>
+                    {% endif %}
+                    {% if metrics.memory_usage_mb %}
+                        <p><strong>{{ _('内存使用') }}:</strong> {{ metrics.memory_usage_mb }} MB</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %} 

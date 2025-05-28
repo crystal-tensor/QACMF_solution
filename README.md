@@ -14,6 +14,76 @@ QACMF (Quantum-Aware Cryptography Migration Framework) 是一个全面的框架�
 - **配置管理**：灵活的配置系统，支持不同环境和应用场景
 - **适配器接口**：提供与现有系统集成的适配器，简化迁移过程
 
+## Web管理界面
+
+QACMF提供了一个功能完善的Web管理界面，支持多语言和基于角色的访问控制。
+
+### 界面特性
+
+- **多语言支持**：支持中文、英语、日语、韩语、法语、德语、西班牙语、俄语、阿拉伯语、葡萄牙语、意大利语、印地语等12种语言
+- **三种用户角色**：
+  - **开发者门户**：提交和管理加密算法、查看审批状态、测试算法性能
+  - **迁移用户门户**：部署算法、管理密钥、执行算法迁移、监控部署状态
+  - **系统管理门户**：用户管理、算法审批、系统配置、审计日志（超级管理员专属功能仅中文显示）
+- **实时监控**：部署健康状态监控、系统资源使用情况、服务状态管理
+- **API集成**：完整的RESTful API，支持程序化管理和自动化集成
+
+### 快速启动
+
+```bash
+# 安装依赖
+pip install qacmf[web]
+
+# 启动Web界面
+python -m qacmf.web.run
+
+# 访问地址：http://localhost:5000
+# 默认账户：
+#   超级管理员: crystal-tenso / admin123
+#   开发者: developer1 / dev123
+#   普通用户: user1 / user123
+#   管理员: admin1 / admin123
+```
+
+### 界面截图
+
+#### 开发者仪表板
+- 算法提交统计
+- 快捷操作入口
+- 最近提交列表
+- 多步骤算法提交表单
+
+#### 用户部署管理
+- 部署实例监控
+- 算法迁移向导
+- API密钥管理
+- 健康状态实时更新
+
+#### 系统管理中心
+- 用户权限管理
+- 算法审批队列
+- 系统诊断工具
+- 备份恢复功能
+
+### API使用示例
+
+```python
+# 使用API密钥访问
+import requests
+
+headers = {'X-API-Key': 'your-api-key'}
+
+# 生成密钥对
+response = requests.post('http://localhost:5000/api/v1/keys/generate', 
+                        json={'algorithm_type': 'kyber-1024'},
+                        headers=headers)
+
+# 加密数据
+response = requests.post('http://localhost:5000/api/v1/encrypt',
+                        json={'data': 'sensitive information'},
+                        headers=headers)
+```
+
 ### 1. **标准化算法集成**  
 | 类型              | 算法组件（内置插件）                      | 合规认证               |  
 |-------------------|------------------------------------------|-----------------------|  

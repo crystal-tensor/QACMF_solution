@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('个人资料') }} - QACMF{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h4 class="mb-0">{{ _('个人资料') }}</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>{{ _('基本信息') }}</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>{{ _('用户名') }}:</strong></td>
+                                    <td>{{ user.username }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>{{ _('邮箱') }}:</strong></td>
+                                    <td>{{ user.email }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>{{ _('角色') }}:</strong></td>
+                                    <td>
+                                        {% if user.role == 'superadmin' %}
+                                            <span class="badge bg-danger">{{ _('超级管理员') }}</span>
+                                        {% elif user.role == 'admin' %}
+                                            <span class="badge bg-warning">{{ _('管理员') }}</span>
+                                        {% elif user.role == 'developer' %}
+                                            <span class="badge bg-info">{{ _('开发者') }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ _('普通用户') }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>{{ _('注册时间') }}:</strong></td>
+                                    <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>{{ _('最后登录') }}:</strong></td>
+                                    <td>
+                                        {% if user.last_login %}
+                                            {{ user.last_login.strftime('%Y-%m-%d %H:%M') }}
+                                        {% else %}
+                                            <span class="text-muted">{{ _('从未登录') }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>{{ _('语言偏好') }}:</strong></td>
+                                    <td>{{ LANGUAGES.get(user.language, user.language) }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h5>{{ _('修改密码') }}</h5>
+                            <form method="POST" action="{{ url_for('auth.change_password') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                
+                                <div class="mb-3">
+                                    <label for="old_password" class="form-label">{{ _('当前密码') }}</label>
+                                    <input type="password" class="form-control" id="old_password" 
+                                           name="old_password" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="new_password" class="form-label">{{ _('新密码') }}</label>
+                                    <input type="password" class="form-control" id="new_password" 
+                                           name="new_password" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="confirm_password" class="form-label">{{ _('确认新密码') }}</label>
+                                    <input type="password" class="form-control" id="confirm_password" 
+                                           name="confirm_password" required>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-key"></i> {{ _('修改密码') }}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // 密码确认验证
+    $('#confirm_password').on('input', function() {
+        var newPassword = $('#new_password').val();
+        var confirmPassword = $(this).val();
+        
+        if (newPassword !== confirmPassword) {
+            $(this).addClass('is-invalid');
+            $(this).siblings('.invalid-feedback').remove();
+            $(this).after('<div class="invalid-feedback">密码不匹配</div>');
+        } else {
+            $(this).removeClass('is-invalid');
+            $(this).siblings('.invalid-feedback').remove();
+        }
+    });
+});
+</script>
+{% endblock %} 

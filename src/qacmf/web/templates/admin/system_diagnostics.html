@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}系统诊断 - QACMF{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">系统诊断</h1>
+    
+    <!-- 系统状态概览 -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">{{ system_status.cpu_usage }}%</div>
+                    <div class="stat-label">CPU使用率</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">{{ system_status.memory_usage }}%</div>
+                    <div class="stat-label">内存使用率</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">{{ system_status.disk_usage }}%</div>
+                    <div class="stat-label">磁盘使用率</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">{{ system_status.uptime }}</div>
+                    <div class="stat-label">系统运行时间</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 健康检查结果 -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-heartbeat"></i> 健康检查</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>检查项目</th>
+                            <th>状态</th>
+                            <th>详情</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for check in health_checks %}
+                        <tr>
+                            <td>{{ check.name }}</td>
+                            <td>
+                                {% if check.status == 'pass' %}
+                                    <span class="badge bg-success">正常</span>
+                                {% elif check.status == 'warning' %}
+                                    <span class="badge bg-warning">警告</span>
+                                {% elif check.status == 'fail' %}
+                                    <span class="badge bg-danger">异常</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">未知</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ check.details }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 系统日志 -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-file-alt"></i> 系统日志</h5>
+        </div>
+        <div class="card-body">
+            <div class="log-container" style="height: 300px; overflow-y: auto; background: #f8f9fa; padding: 15px; font-family: monospace;">
+                {% for log in system_logs %}
+                <div class="log-entry">
+                    <span class="text-muted">[{{ log.timestamp }}]</span>
+                    <span class="{% if log.level == 'ERROR' %}text-danger{% elif log.level == 'WARNING' %}text-warning{% else %}text-info{% endif %}">
+                        {{ log.level }}
+                    </span>
+                    {{ log.message }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

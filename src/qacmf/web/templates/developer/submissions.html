@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('我的提交') }} - QACMF{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>{{ _('我的提交') }}</h1>
+        <a href="{{ url_for('developer.submit') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> {{ _('提交新算法') }}
+        </a>
+    </div>
+    
+    <!-- 筛选器 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="search" 
+                           placeholder="{{ _('搜索算法名称') }}" value="{{ search }}">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="status">
+                        <option value="">{{ _('所有状态') }}</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>{{ _('待审核') }}</option>
+                        <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>{{ _('已批准') }}</option>
+                        <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>{{ _('已拒绝') }}</option>
+                        <option value="revision_needed" {% if status_filter == 'revision_needed' %}selected{% endif %}>{{ _('需修改') }}</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="type">
+                        <option value="">{{ _('所有类型') }}</option>
+                        <option value="symmetric" {% if type_filter == 'symmetric' %}selected{% endif %}>{{ _('对称加密') }}</option>
+                        <option value="asymmetric" {% if type_filter == 'asymmetric' %}selected{% endif %}>{{ _('非对称加密') }}</option>
+                        <option value="hash" {% if type_filter == 'hash' %}selected{% endif %}>{{ _('哈希函数') }}</option>
+                        <option value="pqc" {% if type_filter == 'pqc' %}selected{% endif %}>{{ _('后量子密码') }}</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fas fa-search"></i> {{ _('搜索') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 提交列表 -->
+    <div class="card">
+        <div class="card-body">
+            {% if submissions.items %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>{{ _('算法名称') }}</th>
+                                <th>{{ _('版本') }}</th>
+                                <th>{{ _('类型') }}</th>
+                                <th>{{ _('状态') }}</th>
+                                <th>{{ _('提交时间') }}</th>
+                                <th>{{ _('审核时间') }}</th>
+                                <th>{{ _('操作') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for submission in submissions.items %}
+                            <tr>
+                                <td>
+                                    <strong>{{ submission.name }}</strong>
+                                    {% if submission.description %}
+                                        <br><small class="text-muted">{{ submission.description[:50] }}...</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ submission.version }}</td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ submission.type }}</span>
+                                </td>
+                                <td>
+                                    {% if submission.status == 'pending' %}
+                                        <span class="badge badge-status badge-pending">{{ _('待审核') }}</span>
+                                    {% elif submission.status == 'approved' %}
+                                        <span class="badge badge-status badge-approved">{{ _('已批准') }}</span>
+                                    {% elif submission.status == 'rejected' %}
+                                        <span class="badge badge-status badge-rejected">{{ _('已拒绝') }}</span>
+                                    {% elif submission.status == 'revision_needed' %}
+                                        <span class="badge badge-status badge-revision-needed">{{ _('需修改') }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ submission.submitted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    {% if submission.reviewed_at %}
+                                        {{ submission.reviewed_at.strftime('%Y-%m-%d %H:%M') }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('developer.submission_detail', submission_id=submission.id) }}" 
+                                           class="btn btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        {% if submission.status in ['pending', 'revision_needed'] %}
+                                            <a href="{{ url_for('developer.edit_submission', submission_id=submission.id) }}" 
+                                               class="btn btn-outline-secondary">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        {% endif %}
+                                        {% if submission.status == 'approved' %}
+                                            <a href="{{ url_for('developer.test_algorithm', submission_id=submission.id) }}" 
+                                               class="btn btn-outline-success">
+                                                <i class="fas fa-play"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 分页 -->
+                {% if submissions.pages > 1 %}
+                <nav aria-label="提交分页">
+                    <ul class="pagination justify-content-center">
+                        {% if submissions.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('developer.submissions', page=submissions.prev_num, search=search, status=status_filter, type=type_filter) }}">
+                                    {{ _('上一页') }}
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for page_num in submissions.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != submissions.page %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('developer.submissions', page=page_num, search=search, status=status_filter, type=type_filter) }}">
+                                            {{ page_num }}
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                {% endif %}
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if submissions.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('developer.submissions', page=submissions.next_num, search=search, status=status_filter, type=type_filter) }}">
+                                    {{ _('下一页') }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-code fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">{{ _('暂无提交记录') }}</p>
+                    <a href="{{ url_for('developer.submit') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> {{ _('提交第一个算法') }}
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}系统日志 - {{ log_type }} - QACMF{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>系统日志 - {{ log_type }}</h1>
+        <a href="{{ url_for('admin.system') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> 返回系统管理
+        </a>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-file-alt"></i> 
+                {{ log_type }} 日志 (最近 {{ lines }} 行)
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="log-container" style="height: 600px; overflow-y: auto; background: #f8f9fa; padding: 15px; font-family: monospace; border: 1px solid #dee2e6;">
+                {% if logs %}
+                    {% for line in logs %}
+                    <div class="log-line">{{ line }}</div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted">暂无日志</div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-footer">
+            <button class="btn btn-primary" onclick="refreshLogs()">
+                <i class="fas fa-sync"></i> 刷新
+            </button>
+            <button class="btn btn-outline-secondary" onclick="downloadLogs()">
+                <i class="fas fa-download"></i> 下载
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+function refreshLogs() {
+    location.reload();
+}
+
+function downloadLogs() {
+    window.open('{{ url_for("admin.view_system_logs", log_type=log_type) }}?format=download');
+}
+</script>
+{% endblock %} 

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('算法迁移') }} - QACMF{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">{{ _('算法迁移') }}</h1>
+    
+    <div class="alert alert-info">
+        <h5><i class="fas fa-info-circle"></i> {{ _('算法迁移说明') }}</h5>
+        <p class="mb-0">{{ _('选择需要迁移的部署，系统将帮助您安全地从当前算法迁移到新的抗量子算法。') }}</p>
+    </div>
+    
+    {% if deployments %}
+        <div class="row">
+            {% for deployment in deployments %}
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">{{ deployment.name }}</h6>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>{{ _('当前算法') }}:</strong> {{ deployment.algorithm.name if deployment.algorithm else '-' }}</p>
+                        <p><strong>{{ _('状态') }}:</strong> 
+                            {% if deployment.health_status == 'healthy' %}
+                                <span class="badge bg-success">{{ _('健康') }}</span>
+                            {% else %}
+                                <span class="badge bg-warning">{{ _('需要关注') }}</span>
+                            {% endif %}
+                        </p>
+                        <a href="{{ url_for('user.migrate', deployment_id=deployment.id) }}" 
+                           class="btn btn-primary">
+                            <i class="fas fa-exchange-alt"></i> {{ _('开始迁移') }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-exchange-alt fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">{{ _('没有可迁移的部署') }}</h4>
+            <p class="text-muted">{{ _('请先创建一些部署，然后再进行算法迁移。') }}</p>
+            <a href="{{ url_for('user.deploy') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> {{ _('创建部署') }}
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %} 

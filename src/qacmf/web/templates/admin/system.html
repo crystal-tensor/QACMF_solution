@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}系统管理 - QACMF{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- 超级管理员专属提示 -->
+    <div class="superadmin-section mb-4">
+        <h1><i class="fas fa-crown"></i> 系统管理中心</h1>
+        <p>欢迎，crystal-tenso！您拥有系统的最高权限。</p>
+    </div>
+    
+    <!-- 系统信息 -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> 系统信息</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <td>系统版本：</td>
+                            <td><strong>{{ system_info.qacmf_version }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td>操作系统：</td>
+                            <td>{{ system_info.platform }} {{ system_info.platform_release }}</td>
+                        </tr>
+                        <tr>
+                            <td>Python版本：</td>
+                            <td>{{ system_info.python_version }}</td>
+                        </tr>
+                        <tr>
+                            <td>CPU核心数：</td>
+                            <td>{{ system_info.cpu_count }}</td>
+                        </tr>
+                        <tr>
+                            <td>总内存：</td>
+                            <td>{{ (system_info.memory_total / 1024 / 1024 / 1024)|round(2) }} GB</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-heartbeat"></i> 系统状态</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label>CPU使用率：</label>
+                        <div class="progress">
+                            <div class="progress-bar {% if system_status.cpu_usage > 80 %}bg-danger{% elif system_status.cpu_usage > 60 %}bg-warning{% else %}bg-success{% endif %}" 
+                                 style="width: {{ system_status.cpu_usage }}%">
+                                {{ system_status.cpu_usage }}%
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label>内存使用率：</label>
+                        <div class="progress">
+                            <div class="progress-bar {% if system_status.memory_usage > 80 %}bg-danger{% elif system_status.memory_usage > 60 %}bg-warning{% else %}bg-success{% endif %}" 
+                                 style="width: {{ system_status.memory_usage }}%">
+                                {{ system_status.memory_usage }}%
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label>磁盘使用率：</label>
+                        <div class="progress">
+                            <div class="progress-bar {% if system_status.disk_usage > 80 %}bg-danger{% elif system_status.disk_usage > 60 %}bg-warning{% else %}bg-success{% endif %}" 
+                                 style="width: {{ system_status.disk_usage }}%">
+                                {{ system_status.disk_usage }}%
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label>系统运行时间：</label>
+                        <span class="badge bg-info">{{ system_status.uptime }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 快捷操作 -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card superadmin-card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-tools"></i> 系统操作</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('admin.system_upgrade') }}" class="btn btn-primary">
+                                    <i class="fas fa-upload"></i> 系统升级
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-grid">
+                                <button class="btn btn-success" onclick="createBackup()">
+                                    <i class="fas fa-save"></i> 创建备份
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('admin.system_config') }}" class="btn btn-warning">
+                                    <i class="fas fa-cog"></i> 系统配置
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('admin.system_diagnostics') }}" class="btn btn-info">
+                                    <i class="fas fa-stethoscope"></i> 系统诊断
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="maintenanceToggle" 
+                                       {% if maintenance_mode %}checked{% endif %}>
+                                <label class="form-check-label" for="maintenanceToggle">
+                                    <strong>维护模式</strong> - 启用后将阻止普通用户访问
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <button class="btn btn-danger" onclick="emergencyShutdown()">
+                                <i class="fas fa-power-off"></i> 紧急关闭
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 服务管理 -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-server"></i> 服务管理</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{{ url_for('admin.system_services') }}" class="btn btn-outline-primary">
+                        查看所有服务
+                    </a>
+                    <a href="{{ url_for('admin.view_system_logs', log_type='application') }}" class="btn btn-outline-secondary">
+                        查看系统日志
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function createBackup() {
+    if (confirm('确定要创建系统备份吗？')) {
+        $.ajax({
+            url: '/admin/system/backup',
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token() }}'
+            },
+            success: function(data) {
+                if (data.success) {
+                    alert('备份创建成功：' + data.backup_file);
+                }
+            },
+            error: function() {
+                alert('备份创建失败');
+            }
+        });
+    }
+}
+
+function emergencyShutdown() {
+    if (confirm('警告：这将立即关闭系统！确定要继续吗？')) {
+        if (confirm('再次确认：您真的要执行紧急关闭吗？')) {
+            // 实际的紧急关闭逻辑
+            alert('紧急关闭已触发');
+        }
+    }
+}
+</script>
+{% endblock %} 

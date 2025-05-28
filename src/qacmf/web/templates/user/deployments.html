@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('部署管理') }} - QACMF{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>{{ _('部署管理') }}</h1>
+        <a href="{{ url_for('user.deploy') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> {{ _('新建部署') }}
+        </a>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            {% if deployments.items %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>{{ _('部署名称') }}</th>
+                                <th>{{ _('算法') }}</th>
+                                <th>{{ _('状态') }}</th>
+                                <th>{{ _('创建时间') }}</th>
+                                <th>{{ _('操作') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for deployment in deployments.items %}
+                            <tr>
+                                <td>{{ deployment.name }}</td>
+                                <td>{{ deployment.algorithm.name if deployment.algorithm else '-' }}</td>
+                                <td>
+                                    {% if deployment.health_status == 'healthy' %}
+                                        <span class="badge bg-success">{{ _('健康') }}</span>
+                                    {% elif deployment.health_status == 'warning' %}
+                                        <span class="badge bg-warning">{{ _('警告') }}</span>
+                                    {% elif deployment.health_status == 'error' %}
+                                        <span class="badge bg-danger">{{ _('错误') }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ _('未知') }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ deployment.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <a href="{{ url_for('user.deployment_detail', deployment_id=deployment.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i> {{ _('查看') }}
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-server fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">{{ _('暂无部署记录') }}</p>
+                    <a href="{{ url_for('user.deploy') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> {{ _('创建第一个部署') }}
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %} 

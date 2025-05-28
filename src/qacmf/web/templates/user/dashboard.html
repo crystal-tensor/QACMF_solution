@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('用户仪表板') }} - QACMF{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">{{ _('用户仪表板') }}</h1>
+    
+    <!-- 统计卡片 -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">{{ total_deployments }}</div>
+                    <div class="stat-label">{{ _('总部署数') }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card success">
+                <div class="card-body">
+                    <div class="stat-value">{{ active_deployments }}</div>
+                    <div class="stat-label">{{ _('活跃部署') }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card warning">
+                <div class="card-body">
+                    <div class="stat-value">{{ api_calls_today }}</div>
+                    <div class="stat-label">{{ _('今日API调用') }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">{{ available_algorithms }}</div>
+                    <div class="stat-label">{{ _('可用算法') }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 快捷操作 -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-tools"></i> {{ _('快捷操作') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('user.algorithms') }}" class="btn btn-primary">
+                                    <i class="fas fa-book"></i> {{ _('浏览算法库') }}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('user.deployments') }}" class="btn btn-outline-primary">
+                                    <i class="fas fa-server"></i> {{ _('管理部署') }}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('user.api_keys') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-key"></i> {{ _('API密钥') }}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('user.migration') }}" class="btn btn-outline-info">
+                                    <i class="fas fa-exchange-alt"></i> {{ _('算法迁移') }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 最近部署 -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-server"></i> {{ _('最近部署') }}</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_deployments %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>{{ _('部署名称') }}</th>
+                                        <th>{{ _('算法') }}</th>
+                                        <th>{{ _('状态') }}</th>
+                                        <th>{{ _('创建时间') }}</th>
+                                        <th>{{ _('操作') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for deployment in recent_deployments %}
+                                    <tr>
+                                        <td>{{ deployment.name }}</td>
+                                        <td>{{ deployment.algorithm.name if deployment.algorithm else '-' }}</td>
+                                        <td>
+                                            {% if deployment.health_status == 'healthy' %}
+                                                <span class="badge bg-success">{{ _('健康') }}</span>
+                                            {% elif deployment.health_status == 'warning' %}
+                                                <span class="badge bg-warning">{{ _('警告') }}</span>
+                                            {% elif deployment.health_status == 'error' %}
+                                                <span class="badge bg-danger">{{ _('错误') }}</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ _('未知') }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ deployment.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                        <td>
+                                            <a href="{{ url_for('user.deployment_detail', deployment_id=deployment.id) }}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i> {{ _('查看') }}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-server fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">{{ _('暂无部署记录') }}</p>
+                            <a href="{{ url_for('user.algorithms') }}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> {{ _('创建第一个部署') }}
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

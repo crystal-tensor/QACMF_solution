@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('管理员仪表板') }} - QACMF{% endblock %}
+
+{% block content %}
+<div class="container">
+    {% if is_superadmin %}
+    <!-- 超级管理员专属提示 -->
+    <div class="superadmin-section mb-4">
+        <h1><i class="fas fa-crown"></i> 超级管理员控制中心</h1>
+        <p>欢迎，{{ current_user.username }}！您拥有系统的最高权限。</p>
+    </div>
+    {% else %}
+    <h1 class="mb-4">{{ _('管理员仪表板') }}</h1>
+    {% endif %}
+    
+    <!-- 统计卡片 -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">{{ total_users }}</div>
+                    <div class="stat-label">{{ _('总用户数') }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card success">
+                <div class="card-body">
+                    <div class="stat-value">{{ active_users }}</div>
+                    <div class="stat-label">{{ _('活跃用户') }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card warning">
+                <div class="card-body">
+                    <div class="stat-value">{{ pending_algorithms }}</div>
+                    <div class="stat-label">{{ _('待审核算法') }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">{{ total_deployments }}</div>
+                    <div class="stat-label">{{ _('总部署数') }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 系统状态 -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-heartbeat"></i> {{ _('系统状态') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="system-status">
+                        <span class="status-indicator {{ system_status.status }}"></span>
+                        <span>{{ _('系统运行正常') if system_status.status == 'healthy' else _('系统需要关注') }}</span>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            CPU: {{ system_status.cpu_usage }}% | 
+                            {{ _('内存') }}: {{ system_status.memory_usage }}% | 
+                            {{ _('磁盘') }}: {{ system_status.disk_usage }}%
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> {{ _('最近活动') }}</h5>
+                </div>
+                <div class="card-body">
+                    <p><i class="fas fa-sign-in-alt text-success"></i> {{ recent_logins }} {{ _('用户本周登录') }}</p>
+                    <p><i class="fas fa-upload text-info"></i> {{ recent_submissions }} {{ _('算法本周提交') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 快捷操作 -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-tools"></i> {{ _('快捷操作') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('admin.users') }}" class="btn btn-primary">
+                                    <i class="fas fa-users"></i> {{ _('用户管理') }}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('admin.approvals') }}" class="btn btn-warning">
+                                    <i class="fas fa-check-circle"></i> {{ _('算法审批') }}
+                                    {% if pending_algorithms > 0 %}
+                                        <span class="badge bg-danger">{{ pending_algorithms }}</span>
+                                    {% endif %}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('admin.audit_logs') }}" class="btn btn-info">
+                                    <i class="fas fa-history"></i> {{ _('审计日志') }}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('auth.register') }}" class="btn btn-success">
+                                    <i class="fas fa-user-plus"></i> {{ _('创建用户') }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if is_superadmin %}
+                    <hr>
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <h6>超级管理员专属功能：</h6>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('admin.system') }}" class="btn btn-dark">
+                                    <i class="fas fa-cog"></i> 系统管理
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-grid">
+                                <button class="btn btn-secondary" onclick="createBackup()">
+                                    <i class="fas fa-save"></i> 创建备份
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('admin.system_diagnostics') }}" class="btn btn-outline-primary">
+                                    <i class="fas fa-stethoscope"></i> 系统诊断
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('admin.system_services') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-server"></i> 服务管理
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 待处理事项 -->
+    {% if pending_items %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle text-warning"></i> {{ _('待处理事项') }}</h5>
+                </div>
+                <div class="card-body">
+                    {% for item in pending_items %}
+                    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+                        <span>{{ item.message }}</span>
+                        <a href="{{ item.url }}" class="btn btn-sm btn-warning">{{ _('处理') }}</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- 最近审计日志 -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> {{ _('最近活动日志') }}</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_logs %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>{{ _('时间') }}</th>
+                                        <th>{{ _('用户') }}</th>
+                                        <th>{{ _('操作') }}</th>
+                                        <th>{{ _('资源') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for log in recent_logs %}
+                                    <tr>
+                                        <td>{{ log.created_at.strftime('%m-%d %H:%M') }}</td>
+                                        <td>{{ log.user.username if log.user else _('系统') }}</td>
+                                        <td>{{ log.action }}</td>
+                                        <td>{{ log.resource_type or '-' }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center">
+                            <a href="{{ url_for('admin.audit_logs') }}" class="btn btn-sm btn-outline-primary">
+                                {{ _('查看全部日志') }}
+                            </a>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center">{{ _('暂无日志记录') }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function createBackup() {
+    if (confirm('确定要创建系统备份吗？')) {
+        $.ajax({
+            url: '/admin/system/backup',
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token() }}'
+            },
+            success: function(data) {
+                if (data.success) {
+                    alert('备份创建成功：' + data.backup_file);
+                } else {
+                    alert('备份创建失败：' + data.error);
+                }
+            },
+            error: function() {
+                alert('备份创建失败');
+            }
+        });
+    }
+}
+</script>
+{% endblock %} 

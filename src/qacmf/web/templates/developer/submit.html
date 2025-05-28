@@ -1,0 +1,418 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('提交新算法') }} - QACMF{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-plus-circle"></i> {{ _('提交新算法') }}</h2>
+        <p class="text-muted">{{ _('请按照以下步骤提交您的后量子密码算法') }}</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <ul class="nav nav-pills card-header-pills" id="submitTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="details-tab" data-bs-toggle="pill" data-bs-target="#details" type="button" role="tab">
+                            <i class="fas fa-info-circle"></i> {{ _('算法详情') }}
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="config-tab" data-bs-toggle="pill" data-bs-target="#config" type="button" role="tab">
+                            <i class="fas fa-cog"></i> {{ _('配置与实现') }}
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="api-tab" data-bs-toggle="pill" data-bs-target="#api" type="button" role="tab">
+                            <i class="fas fa-plug"></i> {{ _('API接口') }}
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="performance-tab" data-bs-toggle="pill" data-bs-target="#performance" type="button" role="tab">
+                            <i class="fas fa-tachometer-alt"></i> {{ _('性能与安全') }}
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="review-tab" data-bs-toggle="pill" data-bs-target="#review" type="button" role="tab">
+                            <i class="fas fa-check"></i> {{ _('审查与提交') }}
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data" id="submitForm">
+                    <div class="tab-content" id="submitTabContent">
+                        <!-- 算法详情 -->
+                        <div class="tab-pane fade show active" id="details" role="tabpanel">
+                            <h5>{{ _('基本信息') }}</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="algorithm_name" class="form-label">{{ _('算法名称') }} *</label>
+                                    <input type="text" class="form-control" id="algorithm_name" name="algorithm_name" 
+                                           placeholder="{{ _('例如：Crystal-Dilithium-QACMF') }}" required>
+                                    <div class="form-text">{{ _('请使用描述性的名称，包含算法类型和版本信息') }}</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="algorithm_version" class="form-label">{{ _('算法版本') }} *</label>
+                                    <input type="text" class="form-control" id="algorithm_version" name="algorithm_version" 
+                                           placeholder="{{ _('例如：1.0.0') }}" required>
+                                    <div class="form-text">{{ _('遵循语义化版本规范') }}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="algorithm_type" class="form-label">{{ _('算法类型') }} *</label>
+                                <select class="form-select" id="algorithm_type" name="algorithm_type" required>
+                                    <option value="">{{ _('请选择算法类型') }}</option>
+                                    <option value="symmetric">{{ _('对称加密') }}</option>
+                                    <option value="asymmetric">{{ _('非对称加密') }}</option>
+                                    <option value="hash">{{ _('哈希算法') }}</option>
+                                    <option value="key_exchange">{{ _('密钥交换') }}</option>
+                                    <option value="pqc">{{ _('后量子密码') }}</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="description" class="form-label">{{ _('简要描述') }} *</label>
+                                <textarea class="form-control" id="description" name="description" rows="3" 
+                                          placeholder="{{ _('请简要描述算法的主要特点和用途') }}" required></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="detailed_description" class="form-label">{{ _('详细描述') }}</label>
+                                <textarea class="form-control" id="detailed_description" name="detailed_description" rows="8" 
+                                          placeholder="{{ _('详细说明算法的安全属性、用例、优缺点、学术论文或标准参考等') }}"></textarea>
+                                <div class="form-text">{{ _('支持Markdown格式') }}</div>
+                            </div>
+                        </div>
+                        
+                        <!-- 配置与实现 -->
+                        <div class="tab-pane fade" id="config" role="tabpanel">
+                            <h5>{{ _('实现配置') }}</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="config_file" class="form-label">{{ _('配置文件') }}</label>
+                                    <input type="file" class="form-control" id="config_file" name="config_file" 
+                                           accept=".json,.yaml,.yml,.ini">
+                                    <div class="form-text">{{ _('支持JSON、YAML、INI格式，包含参数、依赖项、推荐设置') }}</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="programming_language" class="form-label">{{ _('编程语言与库') }}</label>
+                                    <input type="text" class="form-control" id="programming_language" name="programming_language" 
+                                           placeholder="{{ _('例如：Python 3.9+, OpenSSL 3.0') }}">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="source_repo" class="form-label">{{ _('源代码仓库链接') }}</label>
+                                <input type="url" class="form-control" id="source_repo" name="source_repo" 
+                                       placeholder="{{ _('例如：https://github.com/crystal-tensor/dilithium-qacmf') }}">
+                                <div class="form-text">{{ _('可选，指向参考实现或特定库的GitHub链接') }}</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="build_instructions" class="form-label">{{ _('编译/构建说明') }}</label>
+                                <textarea class="form-control" id="build_instructions" name="build_instructions" rows="5" 
+                                          placeholder="{{ _('如果适用，请提供详细的编译和构建说明') }}"></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="dependencies" class="form-label">{{ _('依赖项') }}</label>
+                                <textarea class="form-control" id="dependencies" name="dependencies" rows="3" 
+                                          placeholder="{{ _('列出所有必需的依赖项和版本要求') }}"></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- API接口 -->
+                        <div class="tab-pane fade" id="api" role="tabpanel">
+                            <h5>{{ _('API接口设置') }}</h5>
+                            <div id="api-endpoints">
+                                <div class="api-endpoint-group border rounded p-3 mb-3">
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">{{ _('端点路径') }}</label>
+                                            <input type="text" class="form-control" name="endpoint_path[]" 
+                                                   placeholder="{{ _('例如：/encrypt') }}">
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label class="form-label">{{ _('HTTP方法') }}</label>
+                                            <select class="form-select" name="endpoint_method[]">
+                                                <option value="POST">POST</option>
+                                                <option value="GET">GET</option>
+                                                <option value="PUT">PUT</option>
+                                                <option value="DELETE">DELETE</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-5 mb-3">
+                                            <label class="form-label">{{ _('描述') }}</label>
+                                            <input type="text" class="form-control" name="endpoint_description[]" 
+                                                   placeholder="{{ _('端点功能描述') }}">
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">{{ _('请求参数模式') }}</label>
+                                            <textarea class="form-control" name="request_schema[]" rows="4" 
+                                                      placeholder="{{ _('JSON Schema或示例') }}"></textarea>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">{{ _('响应模式') }}</label>
+                                            <textarea class="form-control" name="response_schema[]" rows="4" 
+                                                      placeholder="{{ _('JSON Schema或示例') }}"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-outline-primary" onclick="addApiEndpoint()">
+                                <i class="fas fa-plus"></i> {{ _('添加端点') }}
+                            </button>
+                            
+                            <div class="mt-4">
+                                <h6>{{ _('认证/授权要求') }}</h6>
+                                <div class="mb-3">
+                                    <label for="auth_requirements" class="form-label">{{ _('认证方式') }}</label>
+                                    <select class="form-select" id="auth_requirements" name="auth_requirements">
+                                        <option value="">{{ _('无需认证') }}</option>
+                                        <option value="api_key">{{ _('API密钥头') }}</option>
+                                        <option value="jwt">{{ _('JWT令牌') }}</option>
+                                        <option value="oauth2">{{ _('OAuth2') }}</option>
+                                        <option value="custom">{{ _('自定义') }}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 性能与安全 -->
+                        <div class="tab-pane fade" id="performance" role="tabpanel">
+                            <h5>{{ _('性能基准') }}</h5>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label for="key_generation_time" class="form-label">{{ _('密钥生成时间') }}</label>
+                                    <input type="text" class="form-control" id="key_generation_time" name="key_generation_time" 
+                                           placeholder="{{ _('例如：2.5ms') }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="encryption_time" class="form-label">{{ _('加密/签名时间') }}</label>
+                                    <input type="text" class="form-control" id="encryption_time" name="encryption_time" 
+                                           placeholder="{{ _('例如：1.8ms') }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="decryption_time" class="form-label">{{ _('解密/验证时间') }}</label>
+                                    <input type="text" class="form-control" id="decryption_time" name="decryption_time" 
+                                           placeholder="{{ _('例如：1.2ms') }}">
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="throughput" class="form-label">{{ _('吞吐量') }}</label>
+                                    <input type="text" class="form-control" id="throughput" name="throughput" 
+                                           placeholder="{{ _('例如：1000 ops/sec') }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="key_size" class="form-label">{{ _('密钥大小') }}</label>
+                                    <input type="text" class="form-control" id="key_size" name="key_size" 
+                                           placeholder="{{ _('例如：1568 bytes') }}">
+                                </div>
+                            </div>
+                            
+                            <h5 class="mt-4">{{ _('安全审计') }}</h5>
+                            <div class="mb-3">
+                                <label for="security_audit_file" class="form-label">{{ _('安全审计报告') }}</label>
+                                <input type="file" class="form-control" id="security_audit_file" name="security_audit_file" 
+                                       accept=".pdf,.doc,.docx">
+                                <div class="form-text">{{ _('可选：上传任何第三方审计的PDF或文档') }}</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="security_level" class="form-label">{{ _('安全级别') }}</label>
+                                <select class="form-select" id="security_level" name="security_level">
+                                    <option value="">{{ _('请选择安全级别') }}</option>
+                                    <option value="nist_level_1">{{ _('NIST Level 1') }}</option>
+                                    <option value="nist_level_2">{{ _('NIST Level 2') }}</option>
+                                    <option value="nist_level_3">{{ _('NIST Level 3') }}</option>
+                                    <option value="nist_level_4">{{ _('NIST Level 4') }}</option>
+                                    <option value="nist_level_5">{{ _('NIST Level 5') }}</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="vulnerabilities" class="form-label">{{ _('已知漏洞与缓解措施') }}</label>
+                                <textarea class="form-control" id="vulnerabilities" name="vulnerabilities" rows="5" 
+                                          placeholder="{{ _('描述任何已知的安全漏洞及其缓解措施') }}"></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- 审查与提交 -->
+                        <div class="tab-pane fade" id="review" role="tabpanel">
+                            <h5>{{ _('提交摘要') }}</h5>
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-info-circle"></i> {{ _('请仔细检查以下信息') }}</h6>
+                                <p class="mb-0">{{ _('提交后，您的算法将进入审核队列。管理员将审查您的提交并提供反馈。') }}</p>
+                            </div>
+                            
+                            <div id="submission-summary" class="border rounded p-3 mb-3">
+                                <!-- 动态生成的摘要内容 -->
+                            </div>
+                            
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="terms_agreement" name="terms_agreement" required>
+                                <label class="form-check-label" for="terms_agreement">
+                                    {{ _('我确认提交的算法符合QACMF标准，并同意相关条款') }}
+                                </label>
+                            </div>
+                            
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="open_source_agreement" name="open_source_agreement">
+                                <label class="form-check-label" for="open_source_agreement">
+                                    {{ _('我同意将此算法作为开源贡献发布') }}
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-4">
+                        <button type="button" class="btn btn-secondary" id="prevBtn" onclick="changeTab(-1)" style="display: none;">
+                            <i class="fas fa-arrow-left"></i> {{ _('上一步') }}
+                        </button>
+                        <button type="button" class="btn btn-primary" id="nextBtn" onclick="changeTab(1)">
+                            {{ _('下一步') }} <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <button type="submit" class="btn btn-success" id="submitBtn" style="display: none;">
+                            <i class="fas fa-paper-plane"></i> {{ _('提交算法') }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentTab = 0;
+const tabs = ['details', 'config', 'api', 'performance', 'review'];
+
+function changeTab(direction) {
+    const newTab = currentTab + direction;
+    if (newTab >= 0 && newTab < tabs.length) {
+        // 验证当前步骤
+        if (direction > 0 && !validateCurrentTab()) {
+            return;
+        }
+        
+        currentTab = newTab;
+        showTab(currentTab);
+        
+        if (currentTab === tabs.length - 1) {
+            generateSummary();
+        }
+    }
+}
+
+function showTab(tabIndex) {
+    // 激活对应的标签页
+    const tabButton = document.getElementById(tabs[tabIndex] + '-tab');
+    const tab = new bootstrap.Tab(tabButton);
+    tab.show();
+    
+    // 更新按钮状态
+    document.getElementById('prevBtn').style.display = tabIndex === 0 ? 'none' : 'inline-block';
+    document.getElementById('nextBtn').style.display = tabIndex === tabs.length - 1 ? 'none' : 'inline-block';
+    document.getElementById('submitBtn').style.display = tabIndex === tabs.length - 1 ? 'inline-block' : 'none';
+}
+
+function validateCurrentTab() {
+    const currentTabElement = document.getElementById(tabs[currentTab]);
+    const requiredFields = currentTabElement.querySelectorAll('[required]');
+    
+    for (let field of requiredFields) {
+        if (!field.value.trim()) {
+            field.focus();
+            alert(`请填写必填字段：${field.previousElementSibling.textContent}`);
+            return false;
+        }
+    }
+    return true;
+}
+
+function addApiEndpoint() {
+    const container = document.getElementById('api-endpoints');
+    const template = container.querySelector('.api-endpoint-group').cloneNode(true);
+    
+    // 清空模板中的值
+    template.querySelectorAll('input, textarea, select').forEach(input => {
+        input.value = '';
+    });
+    
+    // 添加删除按钮
+    const deleteBtn = document.createElement('button');
+    deleteBtn.type = 'button';
+    deleteBtn.className = 'btn btn-outline-danger btn-sm';
+    deleteBtn.innerHTML = '<i class="fas fa-trash"></i> 删除';
+    deleteBtn.onclick = function() {
+        template.remove();
+    };
+    template.appendChild(deleteBtn);
+    
+    container.appendChild(template);
+}
+
+function generateSummary() {
+    const form = document.getElementById('submitForm');
+    const formData = new FormData(form);
+    
+    let summary = '<h6>算法基本信息</h6>';
+    summary += `<p><strong>名称：</strong>${formData.get('algorithm_name') || '未填写'}</p>`;
+    summary += `<p><strong>版本：</strong>${formData.get('algorithm_version') || '未填写'}</p>`;
+    summary += `<p><strong>类型：</strong>${formData.get('algorithm_type') || '未选择'}</p>`;
+    summary += `<p><strong>描述：</strong>${formData.get('description') || '未填写'}</p>`;
+    
+    if (formData.get('source_repo')) {
+        summary += `<p><strong>源代码仓库：</strong><a href="${formData.get('source_repo')}" target="_blank">${formData.get('source_repo')}</a></p>`;
+    }
+    
+    document.getElementById('submission-summary').innerHTML = summary;
+}
+
+// 表单提交处理
+document.getElementById('submitForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    if (!validateCurrentTab()) {
+        return;
+    }
+    
+    // 显示提交确认
+    if (confirm('确认提交算法？提交后将进入审核流程。')) {
+        // 这里调用QACMF的算法提交API
+        const formData = new FormData(this);
+        
+        fetch('/developer/submit', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('算法提交成功！');
+                window.location.href = '/developer/submissions';
+            } else {
+                alert('提交失败：' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('提交过程中发生错误');
+        });
+    }
+});
+
+// 初始化
+showTab(0);
+</script>
+{% endblock %} 

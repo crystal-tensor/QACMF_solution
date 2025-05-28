@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('算法审批') }} - QACMF{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">{{ _('算法审批') }}</h1>
+    
+    <!-- 筛选器 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <select class="form-select" name="status">
+                        <option value="">{{ _('所有状态') }}</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>{{ _('待审核') }}</option>
+                        <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>{{ _('已批准') }}</option>
+                        <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>{{ _('已拒绝') }}</option>
+                        <option value="revision_needed" {% if status_filter == 'revision_needed' %}selected{% endif %}>{{ _('需修改') }}</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fas fa-filter"></i> {{ _('筛选') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 提交列表 -->
+    <div class="card">
+        <div class="card-body">
+            {% if submissions.items %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>{{ _('算法名称') }}</th>
+                                <th>{{ _('开发者') }}</th>
+                                <th>{{ _('类型') }}</th>
+                                <th>{{ _('状态') }}</th>
+                                <th>{{ _('提交时间') }}</th>
+                                <th>{{ _('操作') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for submission in submissions.items %}
+                            <tr>
+                                <td>
+                                    <strong>{{ submission.name }}</strong>
+                                    <br><small class="text-muted">v{{ submission.version }}</small>
+                                </td>
+                                <td>{{ submission.developer.username }}</td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ submission.type }}</span>
+                                </td>
+                                <td>
+                                    {% if submission.status == 'pending' %}
+                                        <span class="badge badge-status badge-pending">{{ _('待审核') }}</span>
+                                    {% elif submission.status == 'approved' %}
+                                        <span class="badge badge-status badge-approved">{{ _('已批准') }}</span>
+                                    {% elif submission.status == 'rejected' %}
+                                        <span class="badge badge-status badge-rejected">{{ _('已拒绝') }}</span>
+                                    {% elif submission.status == 'revision_needed' %}
+                                        <span class="badge badge-status badge-revision-needed">{{ _('需修改') }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ submission.submitted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('admin.review_submission', submission_id=submission.id) }}" 
+                                           class="btn btn-outline-primary">
+                                            <i class="fas fa-eye"></i> {{ _('审核') }}
+                                        </a>
+                                        {% if submission.status == 'pending' %}
+                                            <button class="btn btn-outline-success quick-approve" 
+                                                    data-submission-id="{{ submission.id }}">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger quick-reject" 
+                                                    data-submission-id="{{ submission.id }}">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 分页 -->
+                {% if submissions.pages > 1 %}
+                <nav aria-label="审批分页">
+                    <ul class="pagination justify-content-center">
+                        {% if submissions.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.approvals', page=submissions.prev_num, status=status_filter) }}">
+                                    {{ _('上一页') }}
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for page_num in submissions.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != submissions.page %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('admin.approvals', page=page_num, status=status_filter) }}">
+                                            {{ page_num }}
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                {% endif %}
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if submissions.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.approvals', page=submissions.next_num, status=status_filter) }}">
+                                    {{ _('下一页') }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-clipboard-check fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">{{ _('没有找到待审核的算法') }}</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    $('.quick-approve').on('click', function() {
+        var submissionId = $(this).data('submission-id');
+        if (confirm('确定要快速批准这个算法吗？')) {
+            quickReview(submissionId, 'approve');
+        }
+    });
+    
+    $('.quick-reject').on('click', function() {
+        var submissionId = $(this).data('submission-id');
+        if (confirm('确定要快速拒绝这个算法吗？')) {
+            quickReview(submissionId, 'reject');
+        }
+    });
+    
+    function quickReview(submissionId, action) {
+        $.ajax({
+            url: '/admin/approval/' + submissionId + '/quick-review',
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token() }}'
+            },
+            data: {
+                action: action
+            },
+            success: function(data) {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('操作失败：' + data.error);
+                }
+            },
+            error: function() {
+                alert('操作失败');
+            }
+        });
+    }
+});
+</script>
+{% endblock %} 

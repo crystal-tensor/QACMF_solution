@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('用户管理') }} - QACMF{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>{{ _('用户管理') }}</h1>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary">
+            <i class="fas fa-user-plus"></i> {{ _('创建用户') }}
+        </a>
+    </div>
+    
+    <!-- 搜索和筛选 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="search" 
+                           placeholder="{{ _('搜索用户名或邮箱') }}" value="{{ search }}">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="role">
+                        <option value="">{{ _('所有角色') }}</option>
+                        <option value="user" {% if role_filter == 'user' %}selected{% endif %}>{{ _('普通用户') }}</option>
+                        <option value="developer" {% if role_filter == 'developer' %}selected{% endif %}>{{ _('开发者') }}</option>
+                        <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>{{ _('管理员') }}</option>
+                        <option value="superadmin" {% if role_filter == 'superadmin' %}selected{% endif %}>{{ _('超级管理员') }}</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fas fa-search"></i> {{ _('搜索') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 用户列表 -->
+    <div class="card">
+        <div class="card-body">
+            {% if users.items %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>{{ _('用户名') }}</th>
+                                <th>{{ _('邮箱') }}</th>
+                                <th>{{ _('角色') }}</th>
+                                <th>{{ _('状态') }}</th>
+                                <th>{{ _('创建时间') }}</th>
+                                <th>{{ _('最后登录') }}</th>
+                                <th>{{ _('操作') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users.items %}
+                            <tr>
+                                <td>
+                                    <strong>{{ user.username }}</strong>
+                                    {% if user.is_superadmin() %}
+                                        <i class="fas fa-crown text-warning" title="超级管理员"></i>
+                                    {% endif %}
+                                </td>
+                                <td>{{ user.email }}</td>
+                                <td>
+                                    {% if user.role == 'superadmin' %}
+                                        <span class="badge bg-danger">{{ _('超级管理员') }}</span>
+                                    {% elif user.role == 'admin' %}
+                                        <span class="badge bg-warning">{{ _('管理员') }}</span>
+                                    {% elif user.role == 'developer' %}
+                                        <span class="badge bg-info">{{ _('开发者') }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ _('普通用户') }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if user.is_active %}
+                                        <span class="badge bg-success">{{ _('活跃') }}</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">{{ _('禁用') }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    {% if user.last_login %}
+                                        {{ user.last_login.strftime('%Y-%m-%d %H:%M') }}
+                                    {% else %}
+                                        <span class="text-muted">{{ _('从未登录') }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" 
+                                           class="btn btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        {% if not user.is_superadmin() and user.id != current_user.id %}
+                                            <button class="btn btn-outline-danger delete-user" 
+                                                    data-user-id="{{ user.id }}" 
+                                                    data-username="{{ user.username }}">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 分页 -->
+                {% if users.pages > 1 %}
+                <nav aria-label="用户分页">
+                    <ul class="pagination justify-content-center">
+                        {% if users.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.users', page=users.prev_num, search=search, role=role_filter) }}">
+                                    {{ _('上一页') }}
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for page_num in users.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != users.page %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('admin.users', page=page_num, search=search, role=role_filter) }}">
+                                            {{ page_num }}
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                {% endif %}
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if users.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.users', page=users.next_num, search=search, role=role_filter) }}">
+                                    {{ _('下一页') }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">{{ _('没有找到用户') }}</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    $('.delete-user').on('click', function() {
+        var userId = $(this).data('user-id');
+        var username = $(this).data('username');
+        
+        if (confirm('确定要删除用户 "' + username + '" 吗？此操作不可撤销。')) {
+            $.ajax({
+                url: '/admin/user/' + userId + '/delete',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                },
+                success: function(data) {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('删除失败：' + data.error);
+                    }
+                },
+                error: function() {
+                    alert('删除失败');
+                }
+            });
+        }
+    });
+});
+</script>
+{% endblock %} 

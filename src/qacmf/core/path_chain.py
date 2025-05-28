@@ -1,174 +1,86 @@
+"""
+路径链模块
+提供抗量子哈希链的生成与验证
+"""
+
 import hashlib
-import hmac
-import time
-import logging
-from typing import List, Dict, Any, Optional, Tuple
+import json
+from datetime import datetime
 
-from ..utils.exceptions import PathVerificationError
-
-logger = logging.getLogger(__name__)
 
 class PathChain:
-    """抗量子哈希链的生成与验证逻辑
+    """路径链类"""
     
-    实现基于哈希链的密钥路径验证，确保密钥更新的连续性和完整性。
-    """
+    def __init__(self):
+        self.chains = {}
     
-    def __init__(self, initial_seed: bytes):
-        """初始化路径链
+    def generate_chain(self, data, chain_length=10):
+        """生成哈希链"""
+        chain = []
+        current_hash = hashlib.sha3_256(data.encode()).hexdigest()
         
-        Args:
-            initial_seed: 初始种子值
-        """
-        self.chain: List[bytes] = [initial_seed]
-        self.timestamps: List[float] = [time.time()]
-        self.metadata: List[Dict[str, Any]] = [{"operation": "initialize"}]
-        
-        logger.debug("路径链初始化成功")
-    
-    def extend(self, key1: bytes, key2: bytes, metadata: Optional[Dict[str, Any]] = None) -> bytes:
-        """扩展路径链
-        
-        Args:
-            key1: 第一个密钥（通常是子密钥1）
-            key2: 第二个密钥（通常是子密钥2）
-            metadata: 附加元数据
-            
-        Returns:
-            bytes: 新的路径哈希
-        """
-        if not self.chain:
-            raise PathVerificationError("路径链为空，无法扩展")
-        
-        # 获取最后一个路径哈希
-        last_path = self.chain[-1]
-        
-        # 计算新的路径哈希
-        new_path = self._compute_path_hash(last_path, key1, key2)
-        
-        # 添加到链中
-        self.chain.append(new_path)
-        self.timestamps.append(time.time())
-        
-        # 添加元数据
-        meta = metadata or {}
-        meta["operation"] = "extend"
-        self.metadata.append(meta)
-        
-        logger.debug("路径链扩展成功")
-        return new_path
-    
-    def _compute_path_hash(self, previous_path: bytes, key1: bytes, key2: bytes) -> bytes:
-        """计算新的路径哈希
-        
-        Args:
-            previous_path: 前一个路径哈希
-            key1: 第一个密钥
-            key2: 第二个密钥
-            
-        Returns:
-            bytes: 新的路径哈希
-        """
-        # 使用SHA3-256计算哈希
-        # 实际实现可以使用更抗量子的哈希算法
-        combined = previous_path + key1 + key2
-        return hashlib.sha3_256(combined).digest()
-    
-    def verify(self, path_hash: bytes, position: Optional[int] = None) -> bool:
-        """验证路径哈希是否在链中
-        
-        Args:
-            path_hash: 要验证的路径哈希
-            position: 预期位置，如果为None则检查整个链
-            
-        Returns:
-            bool: 是否验证通过
-        """
-        if position is not None:
-            # 验证特定位置
-            if position < 0 or position >= len(self.chain):
-                return False
-            return hmac.compare_digest(self.chain[position], path_hash)
-        else:
-            # 在整个链中查找
-            for chain_hash in self.chain:
-                if hmac.compare_digest(chain_hash, path_hash):
-                    return True
-            return False
-    
-    def verify_next(self, key1: bytes, key2: bytes, expected_path: bytes) -> bool:
-        """验证下一个路径哈希是否正确
-        
-        Args:
-            key1: 第一个密钥
-            key2: 第二个密钥
-            expected_path: 预期的路径哈希
-            
-        Returns:
-            bool: 是否验证通过
-        """
-        if not self.chain:
-            return False
-        
-        # 计算预期的下一个路径哈希
-        last_path = self.chain[-1]
-        computed_path = self._compute_path_hash(last_path, key1, key2)
-        
-        # 比较哈希值
-        return hmac.compare_digest(computed_path, expected_path)
-    
-    def get_latest_path(self) -> bytes:
-        """获取最新的路径哈希
-        
-        Returns:
-            bytes: 最新的路径哈希
-        """
-        if not self.chain:
-            raise PathVerificationError("路径链为空")
-        
-        return self.chain[-1]
-    
-    def get_path_at(self, position: int) -> bytes:
-        """获取指定位置的路径哈希
-        
-        Args:
-            position: 位置索引
-            
-        Returns:
-            bytes: 路径哈希
-        """
-        if position < 0 or position >= len(self.chain):
-            raise IndexError(f"位置 {position} 超出路径链范围")
-        
-        return self.chain[position]
-    
-    def get_chain_length(self) -> int:
-        """获取路径链长度
-        
-        Returns:
-            int: 路径链长度
-        """
-        return len(self.chain)
-    
-    def export_chain(self, include_metadata: bool = False) -> List[Dict[str, Any]]:
-        """导出路径链
-        
-        Args:
-            include_metadata: 是否包含元数据
-            
-        Returns:
-            List[Dict[str, Any]]: 路径链数据
-        """
-        result = []
-        
-        for i, path_hash in enumerate(self.chain):
-            entry = {
-                "position": i,
-                "hash": path_hash.hex(),
-                "timestamp": self.timestamps[i]
+        for i in range(chain_length):
+            block = {
+                'index': i,
+                'timestamp': datetime.now().isoformat(),
+                'data': data if i == 0 else f"Block {i}",
+                'previous_hash': current_hash if i > 0 else None,
+                'hash': current_hash
             }
             
-            if include_metadata and i < len(self.metadata):
-                entry["metadata"] = self.metadata[i]
+            # 计算下一个哈希
+            block_string = json.dumps(block, sort_keys=True)
+            current_hash = hashlib.sha3_256(block_string.encode()).hexdigest()
+            block['hash'] = current_hash
             
-            result.append(entry)
+            chain.append(block)
+        
+        return chain
+    
+    def verify_chain(self, chain):
+        """验证哈希链"""
+        if not chain or len(chain) == 0:
+            return False
+        
+        for i in range(1, len(chain)):
+            current_block = chain[i]
+            previous_block = chain[i-1]
+            
+            # 验证前一个块的哈希
+            if current_block.get('previous_hash') != previous_block.get('hash'):
+                return False
+            
+            # 重新计算当前块的哈希
+            block_copy = current_block.copy()
+            stored_hash = block_copy.pop('hash', None)
+            block_string = json.dumps(block_copy, sort_keys=True)
+            calculated_hash = hashlib.sha3_256(block_string.encode()).hexdigest()
+            
+            if calculated_hash != stored_hash:
+                return False
+        
+        return True
+    
+    def add_to_chain(self, chain_id, data):
+        """向现有链添加新块"""
+        if chain_id not in self.chains:
+            self.chains[chain_id] = []
+        
+        chain = self.chains[chain_id]
+        
+        previous_hash = None
+        if chain:
+            previous_hash = chain[-1]['hash']
+        
+        new_block = {
+            'index': len(chain),
+            'timestamp': datetime.now().isoformat(),
+            'data': data,
+            'previous_hash': previous_hash
+        }
+        
+        block_string = json.dumps(new_block, sort_keys=True)
+        new_block['hash'] = hashlib.sha3_256(block_string.encode()).hexdigest()
+        
+        chain.append(new_block)
+        return new_block
