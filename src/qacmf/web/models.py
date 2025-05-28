@@ -19,7 +19,8 @@ class User(UserMixin, db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(255))
     role = db.Column(db.String(20), nullable=False, default='user')  # developer, user, admin, superadmin
-    language = db.Column(db.String(10), default='zh')
+    language = db.Column(db.String(10), default='zh')  # 兼容旧字段
+    preferred_language = db.Column(db.String(10), default='zh')  # 新的语言偏好字段
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     last_login = db.Column(db.DateTime)
@@ -47,6 +48,11 @@ class User(UserMixin, db.Model):
     def can_approve_algorithms(self):
         """检查是否可以审批算法"""
         return self.role in ['admin', 'superadmin']
+    
+    @property
+    def effective_language(self):
+        """获取有效的语言设置"""
+        return self.preferred_language or self.language or 'zh'
     
     def __repr__(self):
         return f'<User {self.username}>'

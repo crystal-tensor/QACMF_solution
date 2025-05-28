@@ -1,0 +1,411 @@
+# QACMF EN Translation
+# Generated automatically - Complete version
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "登录"
+msgstr "Login"
+
+msgid "用户名"
+msgstr "Username"
+
+msgid "密码"
+msgstr "Password"
+
+msgid "注销"
+msgstr "Logout"
+
+msgid "退出登录"
+msgstr "Logout"
+
+msgid "个人资料"
+msgstr "Profile"
+
+msgid "抗量子密码迁移框架"
+msgstr "Quantum-Resistant Cryptographic Migration Framework"
+
+msgid "仪表板"
+msgstr "Dashboard"
+
+msgid "系统管理"
+msgstr "System Management"
+
+msgid "用户管理"
+msgstr "User Management"
+
+msgid "算法库"
+msgstr "Algorithm Library"
+
+msgid "我的提交"
+msgstr "My Submissions"
+
+msgid "部署管理"
+msgstr "Deployment Management"
+
+msgid "算法审批"
+msgstr "Algorithm Approval"
+
+msgid "审计日志"
+msgstr "Audit Logs"
+
+msgid "管理员仪表板"
+msgstr "Administrator Dashboard"
+
+msgid "超级管理员控制中心"
+msgstr "Super Administrator Control Center"
+
+msgid "总用户数"
+msgstr "Total Users"
+
+msgid "活跃用户"
+msgstr "Active Users"
+
+msgid "待审核算法"
+msgstr "Pending Algorithms"
+
+msgid "总部署数"
+msgstr "Total Deployments"
+
+msgid "系统状态"
+msgstr "System Status"
+
+msgid "系统运行正常"
+msgstr "System Running Normally"
+
+msgid "系统需要关注"
+msgstr "System Needs Attention"
+
+msgid "内存"
+msgstr "Memory"
+
+msgid "磁盘"
+msgstr "Disk"
+
+msgid "最近活动"
+msgstr "Recent Activity"
+
+msgid "用户本周登录"
+msgstr "User Logins This Week"
+
+msgid "算法本周提交"
+msgstr "Algorithm Submissions This Week"
+
+msgid "快捷操作"
+msgstr "Quick Actions"
+
+msgid "创建用户"
+msgstr "Create User"
+
+msgid "待处理事项"
+msgstr "Pending Items"
+
+msgid "处理"
+msgstr "Handle"
+
+msgid "最近活动日志"
+msgstr "Recent Activity Logs"
+
+msgid "时间"
+msgstr "Time"
+
+msgid "用户"
+msgstr "User"
+
+msgid "操作"
+msgstr "Action"
+
+msgid "资源"
+msgstr "Resource"
+
+msgid "系统"
+msgstr "System"
+
+msgid "查看全部日志"
+msgstr "View All Logs"
+
+msgid "暂无日志记录"
+msgstr "No log records"
+
+msgid "系统诊断"
+msgstr "System Diagnostics"
+
+msgid "服务管理"
+msgstr "Service Management"
+
+msgid "CPU使用率"
+msgstr "CPU Usage"
+
+msgid "内存使用率"
+msgstr "Memory Usage"
+
+msgid "磁盘使用率"
+msgstr "Disk Usage"
+
+msgid "系统运行时间"
+msgstr "System Uptime"
+
+msgid "算法迁移"
+msgstr "Algorithm Migration"
+
+msgid "备份恢复"
+msgstr "Backup & Recovery"
+
+msgid "维护模式"
+msgstr "Maintenance Mode"
+
+msgid "安全设置"
+msgstr "Security Settings"
+
+msgid "语言设置"
+msgstr "Language Settings"
+
+msgid "创建备份"
+msgstr "Create Backup"
+
+msgid "保存"
+msgstr "Save"
+
+msgid "取消"
+msgstr "Cancel"
+
+msgid "确认"
+msgstr "Confirm"
+
+msgid "删除"
+msgstr "Delete"
+
+msgid "编辑"
+msgstr "Edit"
+
+msgid "查看"
+msgstr "View"
+
+msgid "搜索"
+msgstr "Search"
+
+msgid "筛选"
+msgstr "Filter"
+
+msgid "导出"
+msgstr "Export"
+
+msgid "导入"
+msgstr "Import"
+
+msgid "上传"
+msgstr "Upload"
+
+msgid "下载"
+msgstr "Download"
+
+msgid "刷新"
+msgstr "Refresh"
+
+msgid "重置"
+msgstr "Reset"
+
+msgid "创建"
+msgstr "Create"
+
+msgid "更新"
+msgstr "Update"
+
+msgid "状态"
+msgstr "Status"
+
+msgid "正常"
+msgstr "Normal"
+
+msgid "警告"
+msgstr "Warning"
+
+msgid "错误"
+msgstr "Error"
+
+msgid "成功"
+msgstr "Success"
+
+msgid "失败"
+msgstr "Failed"
+
+msgid "处理中"
+msgstr "Processing"
+
+msgid "已完成"
+msgstr "Completed"
+
+msgid "待审核"
+msgstr "Pending Review"
+
+msgid "已批准"
+msgstr "Approved"
+
+msgid "已拒绝"
+msgstr "Rejected"
+
+msgid "需修改"
+msgstr "Needs Revision"
+
+msgid "健康"
+msgstr "Healthy"
+
+msgid "需要关注"
+msgstr "Needs Attention"
+
+msgid "开发者"
+msgstr "Developer"
+
+msgid "提交算法"
+msgstr "Submit Algorithm"
+
+msgid "测试算法"
+msgstr "Test Algorithm"
+
+msgid "开发者门户"
+msgstr "Developer Portal"
+
+msgid "普通用户"
+msgstr "Regular User"
+
+msgid "创建部署"
+msgstr "Create Deployment"
+
+msgid "管理员"
+msgstr "Administrator"
+
+msgid "超级管理员"
+msgstr "Super Administrator"
+
+msgid "暂无部署记录"
+msgstr "No deployment records"
+
+msgid "暂无提交记录"
+msgstr "No submission records"
+
+msgid "可用算法"
+msgstr "Available Algorithms"
+
+msgid "浏览算法库"
+msgstr "Browse Algorithm Library"
+
+msgid "管理部署"
+msgstr "Manage Deployments"
+
+msgid "最近部署"
+msgstr "Recent Deployments"
+
+msgid "部署名称"
+msgstr "Deployment Name"
+
+msgid "算法"
+msgstr "Algorithm"
+
+msgid "创建时间"
+msgstr "Created Time"
+
+msgid "立即部署"
+msgstr "Deploy Now"
+
+msgid "查看详情"
+msgstr "View Details"
+
+msgid "创建第一个部署"
+msgstr "Create First Deployment"
+
+msgid "新建部署"
+msgstr "New Deployment"
+
+msgid "所有状态"
+msgstr "All Status"
+
+msgid "所有类型"
+msgstr "All Types"
+
+msgid "对称加密"
+msgstr "Symmetric Encryption"
+
+msgid "非对称加密"
+msgstr "Asymmetric Encryption"
+
+msgid "哈希函数"
+msgstr "Hash Function"
+
+msgid "后量子密码"
+msgstr "Post-Quantum Cryptography"
+
+msgid "算法名称"
+msgstr "Algorithm Name"
+
+msgid "版本"
+msgstr "Version"
+
+msgid "类型"
+msgstr "Type"
+
+msgid "提交时间"
+msgstr "Submission Time"
+
+msgid "审核时间"
+msgstr "Review Time"
+
+msgid "算法提交成功，等待审核"
+msgstr "Algorithm submitted successfully, awaiting review"
+
+msgid "提交新算法"
+msgstr "Submit New Algorithm"
+
+msgid "搜索算法名称"
+msgstr "Search Algorithm Name"
+
+msgid "返回列表"
+msgstr "Back to List"
+
+msgid "提交第一个算法"
+msgstr "Submit First Algorithm"
+
+msgid "算法已批准"
+msgstr "Algorithm approved"
+
+msgid "算法已拒绝"
+msgstr "Algorithm rejected"
+
+msgid "已要求修改"
+msgstr "Revision requested"
+
+msgid "权限不足"
+msgstr "Insufficient permissions"
+
+msgid "没有找到待审核的算法"
+msgstr "No algorithms pending review found"
+
+msgid "API密钥"
+msgstr "API Keys"
+
+msgid "今日API调用"
+msgstr "API Calls Today"
+
+msgid "算法迁移页面"
+msgstr "Algorithm Migration"
+
+msgid "算法迁移说明"
+msgstr "Algorithm Migration Guide"
+
+msgid "选择需要迁移的部署，系统将帮助您安全地从当前算法迁移到新的抗量子算法。"
+msgstr "Select deployments to migrate. The system will help you safely migrate from current algorithms to new quantum-resistant algorithms."
+
+msgid "当前算法"
+msgstr "Current Algorithm"
+
+msgid "开始迁移"
+msgstr "Start Migration"
+
+msgid "没有可迁移的部署"
+msgstr "No deployments available for migration"
+
+msgid "请先创建一些部署，然后再进行算法迁移。"
+msgstr "Please create some deployments first, then proceed with algorithm migration."
+

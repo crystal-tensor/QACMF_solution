@@ -1,51 +1,38 @@
 """
-QACMF Web Application
-主应用程序文件，提供统一的Web界面
+QACMF Web应用主模块
+提供多角色用户界面和API服务
 """
 
-from flask import Flask, render_template, request, redirect, url_for, session, jsonify
-from flask_babel import Babel, gettext, ngettext, lazy_gettext
-from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+import os
+from flask import Flask, redirect, url_for, request, session
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, current_user
+from flask_babel import Babel, get_locale
 from flask_migrate import Migrate
 from flask_cors import CORS
 from flask_wtf.csrf import CSRFProtect
-import os
-from datetime import datetime
-import logging
 
 # 初始化扩展
 db = SQLAlchemy()
-babel = Babel()
 login_manager = LoginManager()
+babel = Babel()
 migrate = Migrate()
 csrf = CSRFProtect()
 
-# 配置日志
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
-
 def create_app(config_name='development'):
-    """创建Flask应用实例"""
-    app = Flask(__name__, 
-                template_folder='templates',
-                static_folder='static')
+    """应用工厂函数"""
+    app = Flask(__name__)
     
     # 配置
-    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'qacmf-secret-key-2024')
-    app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///qacmf.db')
+    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or 'qacmf-dev-secret-key-2024'
+    app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL') or 'sqlite:///qacmf.db'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     
-    # CSRF配置
-    app.config['WTF_CSRF_ENABLED'] = True
-    app.config['WTF_CSRF_TIME_LIMIT'] = None
-    
-    # Babel配置 - 支持多语言
-    app.config['BABEL_DEFAULT_LOCALE'] = 'zh'
-    app.config['BABEL_TRANSLATION_DIRECTORIES'] = 'translations'
+    # Babel配置 
     app.config['LANGUAGES'] = {
         'en': 'English',
-        'zh': '中文',
+        'zh': '中文 (简体)', 
+        'zh_TW': '中文 (繁體)',
         'ja': '日本語',
         'ko': '한국어',
         'fr': 'Français',
@@ -54,55 +41,102 @@ def create_app(config_name='development'):
         'ru': 'Русский',
         'ar': 'العربية',
         'pt': 'Português',
-        'it': 'Italiano',
-        'hi': 'हिन्दी'
+        'it': 'Italiano'
     }
+    app.config['BABEL_DEFAULT_LOCALE'] = 'zh'
+    app.config['BABEL_DEFAULT_TIMEZONE'] = 'UTC'
     
     # 初始化扩展
     db.init_app(app)
-    babel.init_app(app, locale_selector=get_locale)
     login_manager.init_app(app)
     migrate.init_app(app, db)
     csrf.init_app(app)
-    CORS(app, resources={r"/api/*": {"origins": "*"}})
     
-    # 登录配置
+    # 初始化Babel并设置locale selector
+    babel.init_app(app)
+    
+    # CORS配置
+    CORS(app, resources={
+        r"/api/*": {"origins": "*"},
+        r"/admin/system/*": {"origins": "*"}
+    })
+    
+    # 登录管理配置
     login_manager.login_view = 'auth.login'
-    login_manager.login_message = lazy_gettext('请先登录')
+    login_manager.login_message = '请先登录以访问该页面'
+    login_manager.login_message_category = 'info'
+    
+    @login_manager.user_loader
+    def load_user(user_id):
+        from .models import User
+        return User.query.get(int(user_id))
+    
+    # Babel语言选择函数 - 使用正确的方式注册
+    def get_locale():
+        # 1. 检查URL参数
+        requested_language = request.args.get('lang')
+        if requested_language in app.config['LANGUAGES']:
+            session['language'] = requested_language
+            return requested_language
+        
+        # 2. 检查session中的语言设置
+        if 'language' in session:
+            language = session['language']
+            if language in app.config['LANGUAGES']:
+                return language
+        
+        # 3. 检查用户偏好设置
+        if current_user.is_authenticated and hasattr(current_user, 'preferred_language'):
+            if current_user.preferred_language in app.config['LANGUAGES']:
+                return current_user.preferred_language
+        
+        # 4. 检查浏览器语言偏好
+        browser_language = request.accept_languages.best_match(app.config['LANGUAGES'].keys())
+        if browser_language:
+            return browser_language
+        
+        # 5. 返回默认语言
+        return app.config['BABEL_DEFAULT_LOCALE']
+    
+    # 注册locale selector
+    babel.init_app(app, locale_selector=get_locale)
     
     # 注册蓝图
-    from .routes import auth, developer, user, admin, api
+    from .routes import auth, user, developer, admin, api
+    
     app.register_blueprint(auth.bp)
-    app.register_blueprint(developer.bp)
     app.register_blueprint(user.bp)
+    app.register_blueprint(developer.bp)
     app.register_blueprint(admin.bp)
     app.register_blueprint(api.bp)
-    
-    # 豁免API路由的CSRF保护
-    csrf.exempt(api.bp)
     
     # 主页路由
     @app.route('/')
     def index():
         if current_user.is_authenticated:
             # 根据用户角色重定向到相应的仪表板
-            if current_user.role in ['superadmin', 'admin']:
+            if current_user.is_superadmin():
+                return redirect(url_for('admin.system'))
+            elif current_user.role == 'admin':
                 return redirect(url_for('admin.dashboard'))
             elif current_user.role == 'developer':
                 return redirect(url_for('developer.dashboard'))
             elif current_user.role == 'user':
                 return redirect(url_for('user.dashboard'))
-            else:
-                return redirect(url_for('auth.login'))
+        
         return redirect(url_for('auth.login'))
     
     # 语言切换路由
-    @app.route('/set_language/<language>')
+    @app.route('/set-language/<language>')
     def set_language(language=None):
-        session['language'] = language
-        if current_user.is_authenticated:
-            current_user.language = language
-            db.session.commit()
+        if language in app.config['LANGUAGES']:
+            session['language'] = language
+            # 如果用户已登录，更新用户偏好
+            if current_user.is_authenticated:
+                current_user.preferred_language = language
+                db.session.commit()
+        
+        # 重定向回原页面
         return redirect(request.referrer or url_for('index'))
     
     # 错误处理
@@ -115,21 +149,12 @@ def create_app(config_name='development'):
         db.session.rollback()
         return render_template('errors/500.html'), 500
     
-    # 上下文处理器
+    # 全局模板变量
     @app.context_processor
     def inject_conf_vars():
         return {
             'LANGUAGES': app.config['LANGUAGES'],
-            'CURRENT_LANGUAGE': get_locale(),
-            'VERSION': '2.0.0'
+            'CURRENT_LANGUAGE': get_locale()
         }
     
-    return app
-
-def get_locale():
-    """获取当前语言设置"""
-    # 如果用户已登录，使用用户的语言偏好
-    if current_user.is_authenticated and hasattr(current_user, 'language'):
-        return current_user.language
-    # 否则使用session中的语言或浏览器偏好
-    return session.get('language', request.accept_languages.best_match(['zh', 'en', 'ja', 'ko', 'fr', 'de', 'es', 'ru', 'ar', 'pt', 'it', 'hi'])) 
+    return app 
