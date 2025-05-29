@@ -1,10 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}{{ _('用户仪表板') }} - QACMF{% endblock %}
+{% block title %}<span data-i18n="user.dashboard.title">用户仪表板</span> - QACMF{% endblock %}
+
+{% block extra_js %}
+<!-- 国际化系统 -->
+<script src="{{ url_for('static', filename='js/i18n-system.js') }}"></script>
+{% endblock %}
 
 {% block content %}
 <div class="container">
-    <h1 class="mb-4">{{ _('用户仪表板') }}</h1>
+    <h1 class="mb-4" data-i18n="user.dashboard.title">用户仪表板</h1>
     
     <!-- 统计卡片 -->
     <div class="row mb-4">
@@ -12,7 +17,7 @@
             <div class="card stat-card">
                 <div class="card-body">
                     <div class="stat-value">{{ total_deployments }}</div>
-                    <div class="stat-label">{{ _('总部署数') }}</div>
+                    <div class="stat-label" data-i18n="user.dashboard.total-deployments">总部署数</div>
                 </div>
             </div>
         </div>
@@ -20,7 +25,7 @@
             <div class="card stat-card success">
                 <div class="card-body">
                     <div class="stat-value">{{ active_deployments }}</div>
-                    <div class="stat-label">{{ _('活跃部署') }}</div>
+                    <div class="stat-label" data-i18n="user.dashboard.active-deployments">活跃部署</div>
                 </div>
             </div>
         </div>
@@ -28,7 +33,7 @@
             <div class="card stat-card warning">
                 <div class="card-body">
                     <div class="stat-value">{{ api_calls_today }}</div>
-                    <div class="stat-label">{{ _('今日API调用') }}</div>
+                    <div class="stat-label" data-i18n="user.dashboard.api-calls">今日API调用</div>
                 </div>
             </div>
         </div>
@@ -36,7 +41,7 @@
             <div class="card stat-card">
                 <div class="card-body">
                     <div class="stat-value">{{ available_algorithms }}</div>
-                    <div class="stat-label">{{ _('可用算法') }}</div>
+                    <div class="stat-label" data-i18n="user.dashboard.available-algorithms">可用算法</div>
                 </div>
             </div>
         </div>
@@ -47,35 +52,35 @@
         <div class="col-md-12">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="mb-0"><i class="fas fa-tools"></i> {{ _('快捷操作') }}</h5>
+                    <h5 class="mb-0"><i class="fas fa-tools"></i> <span data-i18n="user.dashboard.quick-actions">快捷操作</span></h5>
                 </div>
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-3">
                             <div class="d-grid">
                                 <a href="{{ url_for('user.algorithms') }}" class="btn btn-primary">
-                                    <i class="fas fa-book"></i> {{ _('浏览算法库') }}
+                                    <i class="fas fa-book"></i> <span data-i18n="user.dashboard.browse-algorithms">浏览算法库</span>
                                 </a>
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="d-grid">
                                 <a href="{{ url_for('user.deployments') }}" class="btn btn-outline-primary">
-                                    <i class="fas fa-server"></i> {{ _('管理部署') }}
+                                    <i class="fas fa-server"></i> <span data-i18n="user.dashboard.manage-deployments">管理部署</span>
                                 </a>
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="d-grid">
                                 <a href="{{ url_for('user.api_keys') }}" class="btn btn-outline-secondary">
-                                    <i class="fas fa-key"></i> {{ _('API密钥') }}
+                                    <i class="fas fa-key"></i> <span data-i18n="user.dashboard.api-keys">API密钥</span>
                                 </a>
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="d-grid">
                                 <a href="{{ url_for('user.migration') }}" class="btn btn-outline-info">
-                                    <i class="fas fa-exchange-alt"></i> {{ _('算法迁移') }}
+                                    <i class="fas fa-exchange-alt"></i> <span data-i18n="user.dashboard.algorithm-migration">算法迁移</span>
                                 </a>
                             </div>
                         </div>
@@ -90,7 +95,7 @@
         <div class="col-md-12">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="mb-0"><i class="fas fa-server"></i> {{ _('最近部署') }}</h5>
+                    <h5 class="mb-0"><i class="fas fa-server"></i> <span data-i18n="user.dashboard.recent-deployments">最近部署</span></h5>
                 </div>
                 <div class="card-body">
                     {% if recent_deployments %}
@@ -98,11 +103,11 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>{{ _('部署名称') }}</th>
-                                        <th>{{ _('算法') }}</th>
-                                        <th>{{ _('状态') }}</th>
-                                        <th>{{ _('创建时间') }}</th>
-                                        <th>{{ _('操作') }}</th>
+                                        <th data-i18n="user.dashboard.deployment-name">部署名称</th>
+                                        <th data-i18n="user.dashboard.algorithm">算法</th>
+                                        <th data-i18n="user.dashboard.status">状态</th>
+                                        <th data-i18n="user.dashboard.created-time">创建时间</th>
+                                        <th data-i18n="user.dashboard.actions">操作</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -112,20 +117,20 @@
                                         <td>{{ deployment.algorithm.name if deployment.algorithm else '-' }}</td>
                                         <td>
                                             {% if deployment.health_status == 'healthy' %}
-                                                <span class="badge bg-success">{{ _('健康') }}</span>
+                                                <span class="badge bg-success" data-i18n="user.dashboard.healthy">健康</span>
                                             {% elif deployment.health_status == 'warning' %}
-                                                <span class="badge bg-warning">{{ _('警告') }}</span>
+                                                <span class="badge bg-warning" data-i18n="user.dashboard.warning">警告</span>
                                             {% elif deployment.health_status == 'error' %}
-                                                <span class="badge bg-danger">{{ _('错误') }}</span>
+                                                <span class="badge bg-danger" data-i18n="user.dashboard.error">错误</span>
                                             {% else %}
-                                                <span class="badge bg-secondary">{{ _('未知') }}</span>
+                                                <span class="badge bg-secondary" data-i18n="user.dashboard.unknown">未知</span>
                                             {% endif %}
                                         </td>
                                         <td>{{ deployment.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
                                         <td>
                                             <a href="{{ url_for('user.deployment_detail', deployment_id=deployment.id) }}" 
                                                class="btn btn-sm btn-outline-primary">
-                                                <i class="fas fa-eye"></i> {{ _('查看') }}
+                                                <i class="fas fa-eye"></i> <span data-i18n="common.view">查看</span>
                                             </a>
                                         </td>
                                     </tr>
@@ -136,9 +141,9 @@
                     {% else %}
                         <div class="text-center py-5">
                             <i class="fas fa-server fa-3x text-muted mb-3"></i>
-                            <p class="text-muted">{{ _('暂无部署记录') }}</p>
+                            <p class="text-muted" data-i18n="user.dashboard.no-deployments">暂无部署记录</p>
                             <a href="{{ url_for('user.algorithms') }}" class="btn btn-primary">
-                                <i class="fas fa-plus"></i> {{ _('创建第一个部署') }}
+                                <i class="fas fa-plus"></i> <span data-i18n="user.dashboard.create-first-deployment">创建第一个部署</span>
                             </a>
                         </div>
                     {% endif %}
@@ -147,4 +152,49 @@
         </div>
     </div>
 </div>
+
+<!-- 初始化国际化系统 -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 国家-语言映射
+        const countryLangMap = {
+            'US': 'en', 'GB': 'en', 'AU': 'en', 'CA': 'en', 'NZ': 'en',
+            'CN': 'zh', 'SG': 'zh', 'HK': 'zh', 'MO': 'zh',
+            'TW': 'zh-tw',
+            'JP': 'ja',
+            'FR': 'fr', 'BE': 'fr', 'CH': 'fr', 'LU': 'fr',
+            'DE': 'de', 'AT': 'de',
+            'ES': 'es', 'MX': 'es', 'AR': 'es', 'CO': 'es', 'PE': 'es',
+            'RU': 'ru', 'BY': 'ru', 'KZ': 'ru',
+            'KR': 'ko',
+            'SA': 'ar', 'AE': 'ar', 'EG': 'ar', 'JO': 'ar', 'LB': 'ar',
+            'BR': 'pt', 'PT': 'pt',
+            'IT': 'it', 'SM': 'it', 'VA': 'it'
+        };
+        
+        // 检测当前用户所在国家，可以根据IP地址或用户资料设置
+        async function detectUserCountry() {
+            try {
+                const response = await fetch('https://ipapi.co/json/');
+                const data = await response.json();
+                const countryCode = data.country_code;
+                
+                if (countryLangMap[countryCode]) {
+                    const detectedLang = countryLangMap[countryCode];
+                    if (window.QACMF_I18N.getCurrentLanguage() !== detectedLang) {
+                        // 检查用户是否已经手动设置了语言
+                        if (!localStorage.getItem('qacmf_language')) {
+                            window.QACMF_I18N.setLanguage(detectedLang);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.log('IP地理位置检测失败，使用默认语言');
+            }
+        }
+        
+        // 执行地理位置检测
+        detectUserCountry();
+    });
+</script>
 {% endblock %} 

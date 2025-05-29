@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="page.title">QACMF - Quantum-Safe Cryptographic Migration Framework</title>
+    <meta name="description" data-i18n="page.description" content="Professional quantum-safe cryptographic migration solutions for enterprises. Secure your digital infrastructure against quantum threats.">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #1e40af;
+            --secondary-color: #3b82f6;
+            --accent-color: #06b6d4;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --gradient-primary: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            --gradient-secondary: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color) !important;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            color: var(--dark-color) !important;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-color) !important;
+        }
+
+        /* Language Selector */
+        .language-selector {
+            position: relative;
+        }
+
+        .language-dropdown {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: absolute;
+            top: 100%;
+            right: 0;
+            min-width: 200px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .language-dropdown.show {
+            display: block;
+        }
+
+        .language-option {
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .language-option:hover {
+            background-color: #f3f4f6;
+        }
+
+        .flag-icon {
+            width: 20px;
+            height: 15px;
+            border-radius: 2px;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 120px 0 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .btn-hero {
+            background: var(--gradient-secondary);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+        }
+
+        .btn-hero:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(6, 182, 212, 0.4);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 100px 0;
+            background: var(--light-color);
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2rem;
+            color: white;
+        }
+
+        /* Products Section */
+        .products {
+            padding: 100px 0;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .product-body {
+            padding: 30px;
+        }
+
+        .product-features {
+            list-style: none;
+            padding: 0;
+        }
+
+        .product-features li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .product-features li:last-child {
+            border-bottom: none;
+        }
+
+        .product-features i {
+            color: var(--accent-color);
+            margin-right: 10px;
+        }
+
+        /* Registration Section */
+        .registration {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 100px 0;
+        }
+
+        .registration-form {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            color: var(--dark-color);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-control {
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            padding: 12px 16px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+
+        .btn-register {
+            background: var(--gradient-primary);
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 8px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(30, 64, 175, 0.3);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 60px 0 30px;
+        }
+
+        .footer h5 {
+            color: var(--accent-color);
+            margin-bottom: 20px;
+        }
+
+        .footer a {
+            color: #9ca3af;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer a:hover {
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .feature-card,
+            .product-card {
+                margin-bottom: 30px;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#" data-i18n="nav.brand">
+                <i class="fas fa-shield-alt me-2"></i>QACMF
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#home" data-i18n="nav.home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features" data-i18n="nav.features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#products" data-i18n="nav.products">Products</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#register" data-i18n="nav.register">Register</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact" data-i18n="nav.contact">Contact</a>
+                    </li>
+                </ul>
+                
+                <div class="d-flex align-items-center">
+                    <!-- Language Selector -->
+                    <div class="language-selector me-3">
+                        <button class="btn btn-outline-primary btn-sm" id="languageBtn">
+                            <span class="flag-icon" id="currentFlag">🇺🇸</span>
+                            <span id="currentLang" data-i18n="lang.current">English</span>
+                            <i class="fas fa-chevron-down ms-1"></i>
+                        </button>
+                        <div class="language-dropdown" id="languageDropdown">
+                            <div class="language-option" data-lang="en" data-country="US">
+                                <span class="flag-icon">🇺🇸</span>
+                                <span data-i18n="lang.en">English</span>
+                            </div>
+                            <div class="language-option" data-lang="zh" data-country="CN">
+                                <span class="flag-icon">🇨🇳</span>
+                                <span data-i18n="lang.zh">中文</span>
+                            </div>
+                            <div class="language-option" data-lang="ja" data-country="JP">
+                                <span class="flag-icon">🇯🇵</span>
+                                <span data-i18n="lang.ja">日本語</span>
+                            </div>
+                            <div class="language-option" data-lang="fr" data-country="FR">
+                                <span class="flag-icon">🇫🇷</span>
+                                <span data-i18n="lang.fr">Français</span>
+                            </div>
+                            <div class="language-option" data-lang="de" data-country="DE">
+                                <span class="flag-icon">🇩🇪</span>
+                                <span data-i18n="lang.de">Deutsch</span>
+                            </div>
+                            <div class="language-option" data-lang="es" data-country="ES">
+                                <span class="flag-icon">🇪🇸</span>
+                                <span data-i18n="lang.es">Español</span>
+                            </div>
+                            <div class="language-option" data-lang="ru" data-country="RU">
+                                <span class="flag-icon">🇷🇺</span>
+                                <span data-i18n="lang.ru">Русский</span>
+                            </div>
+                            <div class="language-option" data-lang="ko" data-country="KR">
+                                <span class="flag-icon">🇰🇷</span>
+                                <span data-i18n="lang.ko">한국어</span>
+                            </div>
+                            <div class="language-option" data-lang="ar" data-country="SA">
+                                <span class="flag-icon">🇸🇦</span>
+                                <span data-i18n="lang.ar">العربية</span>
+                            </div>
+                            <div class="language-option" data-lang="pt" data-country="BR">
+                                <span class="flag-icon">🇧🇷</span>
+                                <span data-i18n="lang.pt">Português</span>
+                            </div>
+                            <div class="language-option" data-lang="it" data-country="IT">
+                                <span class="flag-icon">🇮🇹</span>
+                                <span data-i18n="lang.it">Italiano</span>
+                            </div>
+                            <div class="language-option" data-lang="zh-tw" data-country="TW">
+                                <span class="flag-icon">🇹🇼</span>
+                                <span data-i18n="lang.zh-tw">繁體中文</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <a href="http://127.0.0.1:5001" class="btn btn-outline-primary me-2" data-i18n="nav.login">Login</a>
+                    <a href="#register" class="btn btn-primary" data-i18n="nav.get-started">Get Started</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 hero-content" data-aos="fade-right">
+                    <h1 data-i18n="hero.title">Quantum-Safe Cryptographic Migration Framework</h1>
+                    <p data-i18n="hero.subtitle">Protect your digital infrastructure against quantum threats with our advanced multi-level pluggable algorithm hot-loading system.</p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="#register" class="btn btn-hero text-white" data-i18n="hero.get-started">Get Started Free</a>
+                        <a href="#products" class="btn btn-outline-light" data-i18n="hero.learn-more">Learn More</a>
+                    </div>
+                </div>
+                <div class="col-lg-6" data-aos="fade-left">
+                    <div class="text-center">
+                        <i class="fas fa-shield-alt" style="font-size: 15rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center mb-5" data-aos="fade-up">
+                    <h2 class="display-4 fw-bold mb-3" data-i18n="features.title">Why Choose QACMF?</h2>
+                    <p class="lead text-muted" data-i18n="features.subtitle">Advanced quantum-safe cryptographic solutions for modern enterprises</p>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-plug"></i>
+                        </div>
+                        <h4 data-i18n="features.pluggable.title">Multi-Level Pluggable</h4>
+                        <p data-i18n="features.pluggable.desc">Hot-swappable cryptographic algorithms with zero downtime deployment and seamless integration.</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-atom"></i>
+                        </div>
+                        <h4 data-i18n="features.quantum.title">Quantum-Resistant</h4>
+                        <p data-i18n="features.quantum.desc">NIST-approved post-quantum cryptographic algorithms to protect against future quantum attacks.</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-rocket"></i>
+                        </div>
+                        <h4 data-i18n="features.performance.title">High Performance</h4>
+                        <p data-i18n="features.performance.desc">Optimized algorithms with minimal performance impact and enterprise-grade scalability.</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h4 data-i18n="features.security.title">Enterprise Security</h4>
+                        <p data-i18n="features.security.desc">Military-grade security with comprehensive audit trails and compliance certifications.</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="500">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <h4 data-i18n="features.integration.title">Easy Integration</h4>
+                        <p data-i18n="features.integration.desc">RESTful APIs and SDKs for seamless integration with existing infrastructure and applications.</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="600">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h4 data-i18n="features.support.title">24/7 Support</h4>
+                        <p data-i18n="features.support.desc">Round-the-clock technical support with dedicated account management and training resources.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="products" id="products">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center mb-5" data-aos="fade-up">
+                    <h2 class="display-4 fw-bold mb-3" data-i18n="products.title">Our Solutions</h2>
+                    <p class="lead text-muted" data-i18n="products.subtitle">Comprehensive quantum-safe cryptographic solutions for every need</p>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="product-card">
+                        <div class="product-header">
+                            <i class="fas fa-users fa-3x mb-3"></i>
+                            <h3 data-i18n="products.user.title">User Portal</h3>
+                            <p data-i18n="products.user.subtitle">For End Users & Organizations</p>
+                        </div>
+                        <div class="product-body">
+                            <ul class="product-features">
+                                <li><i class="fas fa-check"></i> <span data-i18n="products.user.feature1">Algorithm Migration Tools</span></li>
+                                <li><i class="fas fa-check"></i> <span data-i18n="products.user.feature2">Deployment Management</span></li>
+                                <li><i class="fas fa-check"></i> <span data-i18n="products.user.feature3">Security Monitoring</span></li>
+                                <li><i class="fas fa-check"></i> <span data-i18n="products.user.feature4">Compliance Reports</span></li>
+                                <li><i class="fas fa-check"></i> <span data-i18n="products.user.feature5">24/7 Support</span></li>
+                            </ul>
+                            <div class="mt-4">
+                                <a href="/user" class="btn btn-primary w-100" data-i18n="products.user.access">Access Portal</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="product-card">
+                        <div class="product-header">
+                            <i class="fas fa-code fa-3x mb-3"></i>
+                            <h3 data-i18n="products.developer.title">Developer Platform</h3>
+                            <p data-i18n="products.developer.subtitle">For Developers & Integrators</p>
+                        </div>
+                        <div class="product-body">
+                            <ul class="product-features">
+                                <li><i class="fas fa-check"></i> <span data-i18n="products.developer.feature1">Algorithm Development Kit</span></li>
+                                <li><i class="fas fa-check"></i> <span data-i18n="products.developer.feature2">Testing & Validation</span></li>
+                                <li><i class="fas fa-check"></i> <span data-i18n="products.developer.feature3">API Documentation</span></li>
+                                <li><i class="fas fa-check"></i> <span data-i18n="products.developer.feature4">Code Samples & SDKs</span></li>
+                                <li><i class="fas fa-check"></i> <span data-i18n="products.developer.feature5">Community Support</span></li>
+                            </ul>
+                            <div class="mt-4">
+                                <a href="/developer" class="btn btn-primary w-100" data-i18n="products.developer.access">Access Platform</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="product-card">
+                        <div class="product-header">
+                            <i class="fas fa-crown fa-3x mb-3"></i>
+                            <h3 data-i18n="products.admin.title">Admin Console</h3>
+                            <p data-i18n="products.admin.subtitle">For System Administrators</p>
+                        </div>
+                        <div class="product-body">
+                            <ul class="product-features">
+                                <li><i class="fas fa-check"></i> <span data-i18n="products.admin.feature1">System Management</span></li>
+                                <li><i class="fas fa-check"></i> <span data-i18n="products.admin.feature2">User Administration</span></li>
+                                <li><i class="fas fa-check"></i> <span data-i18n="products.admin.feature3">Security Analytics</span></li>
+                                <li><i class="fas fa-check"></i> <span data-i18n="products.admin.feature4">Audit & Compliance</span></li>
+                                <li><i class="fas fa-check"></i> <span data-i18n="products.admin.feature5">Advanced Configuration</span></li>
+                            </ul>
+                            <div class="mt-4">
+                                <a href="/admin" class="btn btn-primary w-100" data-i18n="products.admin.access">Access Console</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Registration Section -->
+    <section class="registration" id="register">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="text-center mb-5" data-aos="fade-up">
+                        <h2 class="display-4 fw-bold mb-3" data-i18n="register.title">Start Your Quantum-Safe Journey</h2>
+                        <p class="lead" data-i18n="register.subtitle">Join thousands of organizations already protecting their digital assets</p>
+                    </div>
+                    
+                    <div class="registration-form" data-aos="fade-up" data-aos-delay="200">
+                        <form id="registrationForm">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="firstName" class="form-label" data-i18n="register.first-name">First Name</label>
+                                    <input type="text" class="form-control" id="firstName" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="lastName" class="form-label" data-i18n="register.last-name">Last Name</label>
+                                    <input type="text" class="form-control" id="lastName" required>
+                                </div>
+                                <div class="col-12">
+                                    <label for="email" class="form-label" data-i18n="register.email">Email Address</label>
+                                    <input type="email" class="form-control" id="email" required>
+                                </div>
+                                <div class="col-12">
+                                    <label for="company" class="form-label" data-i18n="register.company">Company/Organization</label>
+                                    <input type="text" class="form-control" id="company" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="userType" class="form-label" data-i18n="register.user-type">User Type</label>
+                                    <select class="form-control" id="userType" required>
+                                        <option value="" data-i18n="register.select-type">Select User Type</option>
+                                        <option value="user" data-i18n="register.type-user">End User</option>
+                                        <option value="developer" data-i18n="register.type-developer">Developer</option>
+                                        <option value="admin" data-i18n="register.type-admin">Administrator</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="country" class="form-label" data-i18n="register.country">Country/Region</label>
+                                    <select class="form-control" id="country" required>
+                                        <option value="" data-i18n="register.select-country">Select Country</option>
+                                        <option value="US">United States</option>
+                                        <option value="CN">China</option>
+                                        <option value="JP">Japan</option>
+                                        <option value="FR">France</option>
+                                        <option value="DE">Germany</option>
+                                        <option value="ES">Spain</option>
+                                        <option value="RU">Russia</option>
+                                        <option value="KR">South Korea</option>
+                                        <option value="SA">Saudi Arabia</option>
+                                        <option value="BR">Brazil</option>
+                                        <option value="IT">Italy</option>
+                                        <option value="TW">Taiwan</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label for="password" class="form-label" data-i18n="register.password">Password</label>
+                                    <input type="password" class="form-control" id="password" required>
+                                </div>
+                                <div class="col-12">
+                                    <label for="confirmPassword" class="form-label" data-i18n="register.confirm-password">Confirm Password</label>
+                                    <input type="password" class="form-control" id="confirmPassword" required>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                                        <label class="form-check-label" for="agreeTerms">
+                                            <span data-i18n="register.agree-terms">I agree to the Terms of Service and Privacy Policy</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-register text-white" data-i18n="register.submit">Create Account</button>
+                                </div>
+                            </div>
+                        </form>
+                        
+                        <div class="text-center mt-4">
+                            <p class="mb-0">
+                                <span data-i18n="register.have-account">Already have an account?</span>
+                                <a href="/login" class="text-primary fw-bold" data-i18n="register.sign-in">Sign In</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" id="contact">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <h5 data-i18n="footer.company">上海量粒波信息科技有限公司</h5>
+                    <p data-i18n="footer.description">Leading provider of quantum-safe cryptographic solutions for enterprise digital transformation.</p>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-decoration-none"><i class="fab fa-linkedin fa-lg"></i></a>
+                        <a href="#" class="text-decoration-none"><i class="fab fa-twitter fa-lg"></i></a>
+                        <a href="#" class="text-decoration-none"><i class="fab fa-github fa-lg"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2">
+                    <h5 data-i18n="footer.products">Products</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" data-i18n="footer.user-portal">User Portal</a></li>
+                        <li><a href="#" data-i18n="footer.developer-platform">Developer Platform</a></li>
+                        <li><a href="#" data-i18n="footer.admin-console">Admin Console</a></li>
+                        <li><a href="#" data-i18n="footer.api-docs">API Documentation</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-2">
+                    <h5 data-i18n="footer.resources">Resources</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" data-i18n="footer.documentation">Documentation</a></li>
+                        <li><a href="#" data-i18n="footer.tutorials">Tutorials</a></li>
+                        <li><a href="#" data-i18n="footer.blog">Blog</a></li>
+                        <li><a href="#" data-i18n="footer.support">Support</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-2">
+                    <h5 data-i18n="footer.company-nav">Company</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" data-i18n="footer.about">About Us</a></li>
+                        <li><a href="#" data-i18n="footer.careers">Careers</a></li>
+                        <li><a href="#" data-i18n="footer.news">News</a></li>
+                        <li><a href="#" data-i18n="footer.contact-us">Contact Us</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-2">
+                    <h5 data-i18n="footer.contact">Contact</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-envelope me-2"></i>wavefunction61@gmail.com</li>
+                        <li><i class="fas fa-globe me-2"></i>wavefunction.top</li>
+                        <li><i class="fas fa-map-marker-alt me-2"></i><span data-i18n="footer.location">Shanghai, China</span></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0" data-i18n="footer.copyright">&copy; 2024 上海量粒波信息科技有限公司. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="me-3" data-i18n="footer.privacy">Privacy Policy</a>
+                    <a href="#" class="me-3" data-i18n="footer.terms">Terms of Service</a>
+                    <a href="#" data-i18n="footer.cookies">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html> 

@@ -1,10 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}{{ _('开发者仪表板') }} - QACMF{% endblock %}
+{% block title %}<span data-i18n="developer.dashboard.title">开发者仪表板</span> - QACMF{% endblock %}
+
+{% block extra_js %}
+<!-- 国际化系统 -->
+<script src="{{ url_for('static', filename='js/i18n-system.js') }}"></script>
+{% endblock %}
 
 {% block content %}
 <div class="container">
-    <h1 class="mb-4">{{ _('开发者仪表板') }}</h1>
+    <h1 class="mb-4" data-i18n="developer.dashboard.title">开发者仪表板</h1>
     
     <!-- 统计卡片 -->
     <div class="row mb-4">
@@ -12,7 +17,7 @@
             <div class="card stat-card">
                 <div class="card-body">
                     <div class="stat-value">{{ total_submissions }}</div>
-                    <div class="stat-label">{{ _('总提交数') }}</div>
+                    <div class="stat-label" data-i18n="developer.dashboard.total-submissions">总提交数</div>
                 </div>
             </div>
         </div>
@@ -20,7 +25,7 @@
             <div class="card stat-card warning">
                 <div class="card-body">
                     <div class="stat-value">{{ pending_submissions }}</div>
-                    <div class="stat-label">{{ _('待审核') }}</div>
+                    <div class="stat-label" data-i18n="developer.dashboard.pending">待审核</div>
                 </div>
             </div>
         </div>
@@ -28,7 +33,7 @@
             <div class="card stat-card success">
                 <div class="card-body">
                     <div class="stat-value">{{ approved_submissions }}</div>
-                    <div class="stat-label">{{ _('已批准') }}</div>
+                    <div class="stat-label" data-i18n="developer.dashboard.approved">已批准</div>
                 </div>
             </div>
         </div>
@@ -36,7 +41,7 @@
             <div class="card stat-card danger">
                 <div class="card-body">
                     <div class="stat-value">{{ rejected_submissions }}</div>
-                    <div class="stat-label">{{ _('已拒绝') }}</div>
+                    <div class="stat-label" data-i18n="developer.dashboard.rejected">已拒绝</div>
                 </div>
             </div>
         </div>
@@ -47,17 +52,17 @@
         <div class="col-md-12">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="mb-0">{{ _('快捷操作') }}</h5>
+                    <h5 class="mb-0" data-i18n="developer.dashboard.quick-actions">快捷操作</h5>
                 </div>
                 <div class="card-body">
                     <a href="{{ url_for('developer.submit') }}" class="btn btn-primary">
-                        <i class="fas fa-plus"></i> {{ _('提交新算法') }}
+                        <i class="fas fa-plus"></i> <span data-i18n="developer.dashboard.submit-new">提交新算法</span>
                     </a>
                     <a href="{{ url_for('developer.submissions') }}" class="btn btn-outline-primary">
-                        <i class="fas fa-list"></i> {{ _('查看所有提交') }}
+                        <i class="fas fa-list"></i> <span data-i18n="developer.dashboard.view-all">查看所有提交</span>
                     </a>
                     <a href="{{ url_for('developer.documentation') }}" class="btn btn-outline-secondary">
-                        <i class="fas fa-book"></i> {{ _('开发文档') }}
+                        <i class="fas fa-book"></i> <span data-i18n="developer.dashboard.documentation">开发文档</span>
                     </a>
                 </div>
             </div>
@@ -69,7 +74,7 @@
         <div class="col-md-12">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="mb-0">{{ _('最近提交') }}</h5>
+                    <h5 class="mb-0" data-i18n="developer.dashboard.recent-submissions">最近提交</h5>
                 </div>
                 <div class="card-body">
                     {% if recent_submissions %}
@@ -77,12 +82,12 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>{{ _('算法名称') }}</th>
-                                        <th>{{ _('版本') }}</th>
-                                        <th>{{ _('类型') }}</th>
-                                        <th>{{ _('状态') }}</th>
-                                        <th>{{ _('提交时间') }}</th>
-                                        <th>{{ _('操作') }}</th>
+                                        <th data-i18n="developer.dashboard.algorithm-name">算法名称</th>
+                                        <th data-i18n="developer.dashboard.version">版本</th>
+                                        <th data-i18n="developer.dashboard.type">类型</th>
+                                        <th data-i18n="developer.dashboard.status">状态</th>
+                                        <th data-i18n="developer.dashboard.submit-time">提交时间</th>
+                                        <th data-i18n="developer.dashboard.actions">操作</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -95,20 +100,20 @@
                                         </td>
                                         <td>
                                             {% if submission.status == 'pending' %}
-                                                <span class="badge badge-status badge-pending">{{ _('待审核') }}</span>
+                                                <span class="badge badge-status badge-pending" data-i18n="developer.dashboard.pending">待审核</span>
                                             {% elif submission.status == 'approved' %}
-                                                <span class="badge badge-status badge-approved">{{ _('已批准') }}</span>
+                                                <span class="badge badge-status badge-approved" data-i18n="developer.dashboard.approved">已批准</span>
                                             {% elif submission.status == 'rejected' %}
-                                                <span class="badge badge-status badge-rejected">{{ _('已拒绝') }}</span>
+                                                <span class="badge badge-status badge-rejected" data-i18n="developer.dashboard.rejected">已拒绝</span>
                                             {% elif submission.status == 'revision_needed' %}
-                                                <span class="badge badge-status badge-revision-needed">{{ _('需修改') }}</span>
+                                                <span class="badge badge-status badge-revision-needed" data-i18n="developer.dashboard.revision-needed">需修改</span>
                                             {% endif %}
                                         </td>
                                         <td>{{ submission.submitted_at.strftime('%Y-%m-%d %H:%M') }}</td>
                                         <td>
                                             <a href="{{ url_for('developer.submission_detail', submission_id=submission.id) }}" 
                                                class="btn btn-sm btn-outline-primary">
-                                                <i class="fas fa-eye"></i> {{ _('查看') }}
+                                                <i class="fas fa-eye"></i> <span data-i18n="common.view">查看</span>
                                             </a>
                                         </td>
                                     </tr>
@@ -117,11 +122,56 @@
                             </table>
                         </div>
                     {% else %}
-                        <p class="text-muted text-center">{{ _('暂无提交记录') }}</p>
+                        <p class="text-muted text-center" data-i18n="developer.dashboard.no-submissions">暂无提交记录</p>
                     {% endif %}
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<!-- 初始化国际化系统 -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 国家-语言映射
+        const countryLangMap = {
+            'US': 'en', 'GB': 'en', 'AU': 'en', 'CA': 'en', 'NZ': 'en',
+            'CN': 'zh', 'SG': 'zh', 'HK': 'zh', 'MO': 'zh',
+            'TW': 'zh-tw',
+            'JP': 'ja',
+            'FR': 'fr', 'BE': 'fr', 'CH': 'fr', 'LU': 'fr',
+            'DE': 'de', 'AT': 'de',
+            'ES': 'es', 'MX': 'es', 'AR': 'es', 'CO': 'es', 'PE': 'es',
+            'RU': 'ru', 'BY': 'ru', 'KZ': 'ru',
+            'KR': 'ko',
+            'SA': 'ar', 'AE': 'ar', 'EG': 'ar', 'JO': 'ar', 'LB': 'ar',
+            'BR': 'pt', 'PT': 'pt',
+            'IT': 'it', 'SM': 'it', 'VA': 'it'
+        };
+        
+        // 检测当前用户所在国家，可以根据IP地址或用户资料设置
+        async function detectUserCountry() {
+            try {
+                const response = await fetch('https://ipapi.co/json/');
+                const data = await response.json();
+                const countryCode = data.country_code;
+                
+                if (countryLangMap[countryCode]) {
+                    const detectedLang = countryLangMap[countryCode];
+                    if (window.QACMF_I18N.getCurrentLanguage() !== detectedLang) {
+                        // 检查用户是否已经手动设置了语言
+                        if (!localStorage.getItem('qacmf_language')) {
+                            window.QACMF_I18N.setLanguage(detectedLang);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.log('IP地理位置检测失败，使用默认语言');
+            }
+        }
+        
+        // 执行地理位置检测
+        detectUserCountry();
+    });
+</script>
 {% endblock %} 

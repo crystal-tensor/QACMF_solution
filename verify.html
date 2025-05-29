@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="verify.title">Email Verification - QACMF</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #1e40af;
+            --secondary-color: #3b82f6;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --gradient-primary: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gradient-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .verify-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            max-width: 500px;
+            width: 100%;
+            margin: 20px;
+        }
+
+        .verify-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .verify-header.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .verify-header.error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .verify-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .verify-body {
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .status-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .status-icon.success {
+            color: var(--success-color);
+        }
+
+        .status-icon.error {
+            color: var(--error-color);
+        }
+
+        .status-icon.loading {
+            color: var(--primary-color);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .btn-action {
+            background: var(--gradient-primary);
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(30, 64, 175, 0.3);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .back-to-home {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: opacity 0.3s ease;
+        }
+
+        .back-to-home:hover {
+            opacity: 0.8;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Back to Home -->
+    <a href="index.html" class="back-to-home">
+        <i class="fas fa-arrow-left me-2"></i>
+        <span data-i18n="verify.back-home">Back to Home</span>
+    </a>
+
+    <div class="verify-container">
+        <div class="verify-header" id="verifyHeader">
+            <i class="fas fa-envelope-open fa-3x mb-3"></i>
+            <h1 data-i18n="verify.title">Email Verification</h1>
+            <p data-i18n="verify.subtitle">Verifying your email address...</p>
+        </div>
+        
+        <div class="verify-body">
+            <div id="loadingState">
+                <div class="status-icon loading">
+                    <i class="fas fa-spinner"></i>
+                </div>
+                <h3 data-i18n="verify.processing">Processing Verification...</h3>
+                <p data-i18n="verify.wait">Please wait while we verify your email address.</p>
+            </div>
+
+            <div id="successState" style="display: none;">
+                <div class="status-icon success">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h3 data-i18n="verify.success-title">Email Verified Successfully!</h3>
+                <p data-i18n="verify.success-message">Your email has been verified. You can now log in to your account.</p>
+                <div class="mt-4">
+                    <a href="login.html" class="btn-action btn-success" data-i18n="verify.login-now">Login Now</a>
+                </div>
+            </div>
+
+            <div id="errorState" style="display: none;">
+                <div class="status-icon error">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <h3 data-i18n="verify.error-title">Verification Failed</h3>
+                <p id="errorMessage" data-i18n="verify.error-message">The verification link is invalid or has expired.</p>
+                <div class="mt-4">
+                    <a href="index.html#register" class="btn-action" data-i18n="verify.register-again">Register Again</a>
+                    <a href="login.html" class="btn-action ms-2" data-i18n="verify.try-login">Try Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/i18n.js"></script>
+    <script>
+        // 邮箱验证功能
+        async function verifyEmail() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const token = urlParams.get('token');
+            
+            if (!token) {
+                showError('No verification token provided / 未提供验证令牌');
+                return;
+            }
+
+            try {
+                const response = await fetch('api/verify.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ token: token })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccess();
+                } else {
+                    showError(result.message || 'Verification failed / 验证失败');
+                }
+            } catch (error) {
+                console.error('Verification error:', error);
+                showError('Network error. Please try again / 网络错误，请重试');
+            }
+        }
+
+        function showSuccess() {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('errorState').style.display = 'none';
+            document.getElementById('successState').style.display = 'block';
+            
+            const header = document.getElementById('verifyHeader');
+            header.classList.add('success');
+            header.querySelector('h1').textContent = 'Verification Successful!';
+            header.querySelector('p').textContent = 'Your email has been verified.';
+        }
+
+        function showError(message) {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('successState').style.display = 'none';
+            document.getElementById('errorState').style.display = 'block';
+            
+            const header = document.getElementById('verifyHeader');
+            header.classList.add('error');
+            header.querySelector('h1').textContent = 'Verification Failed';
+            header.querySelector('p').textContent = 'Unable to verify your email.';
+            
+            document.getElementById('errorMessage').textContent = message;
+        }
+
+        // 页面加载时开始验证
+        document.addEventListener('DOMContentLoaded', () => {
+            // 延迟1秒以显示加载动画
+            setTimeout(verifyEmail, 1000);
+        });
+    </script>
+</body>
+</html> 

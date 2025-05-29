@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="{{ g.current_language }}" id="html-root">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>超级管理员系统控制台 - QACMF</title>
+    <title data-i18n="admin.system.title">超级管理员系统控制台 - QACMF</title>
     
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -52,6 +52,42 @@
         .status-healthy { background-color: #28a745; }
         .status-warning { background-color: #ffc107; }
         .status-critical { background-color: #dc3545; }
+        
+        /* 语言选择器样式 */
+        .language-selector {
+            position: relative;
+        }
+        .language-dropdown {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: absolute;
+            top: 100%;
+            right: 0;
+            min-width: 200px;
+            z-index: 1000;
+            display: none;
+        }
+        .language-dropdown.show {
+            display: block;
+        }
+        .language-option {
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .language-option:hover {
+            background-color: #f3f4f6;
+        }
+        .flag-icon {
+            width: 20px;
+            height: 15px;
+            border-radius: 2px;
+        }
     </style>
 </head>
 <body>
@@ -59,18 +95,53 @@
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container-fluid">
             <a class="navbar-brand" href="/">
-                <i class="fas fa-crown"></i> QACMF 超级管理控制台
+                <i class="fas fa-crown"></i> <span data-i18n="admin.console.title">QACMF 超级管理控制台</span>
             </a>
             
             <div class="navbar-nav ms-auto">
+                <!-- 语言选择器 -->
+                <div class="language-selector me-3">
+                    <button class="btn btn-outline-light btn-sm" id="languageBtn">
+                        <span class="flag-icon" id="currentFlag">🇺🇸</span>
+                        <span id="currentLang" data-i18n="lang.current">English</span>
+                        <i class="fas fa-chevron-down ms-1"></i>
+                    </button>
+                    <div class="language-dropdown" id="languageDropdown">
+                        <div class="language-option" data-lang="en" data-country="US">
+                            <span class="flag-icon">🇺🇸</span>
+                            <span data-i18n="lang.en">English</span>
+                        </div>
+                        <div class="language-option" data-lang="zh" data-country="CN">
+                            <span class="flag-icon">🇨🇳</span>
+                            <span data-i18n="lang.zh">中文</span>
+                        </div>
+                        <div class="language-option" data-lang="ja" data-country="JP">
+                            <span class="flag-icon">🇯🇵</span>
+                            <span data-i18n="lang.ja">日本語</span>
+                        </div>
+                        <div class="language-option" data-lang="fr" data-country="FR">
+                            <span class="flag-icon">🇫🇷</span>
+                            <span data-i18n="lang.fr">Français</span>
+                        </div>
+                        <div class="language-option" data-lang="de" data-country="DE">
+                            <span class="flag-icon">🇩🇪</span>
+                            <span data-i18n="lang.de">Deutsch</span>
+                        </div>
+                        <div class="language-option" data-lang="es" data-country="ES">
+                            <span class="flag-icon">🇪🇸</span>
+                            <span data-i18n="lang.es">Español</span>
+                        </div>
+                    </div>
+                </div>
+                
                 <div class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                         <span class="crystal-badge">Crystal-Tenso</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="{{ url_for('dashboard') }}">返回普通管理界面</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('dashboard') }}"><span data-i18n="admin.back-to-dashboard">返回普通管理界面</span></a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="{{ url_for('logout') }}">退出登录</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('logout') }}"><span data-i18n="common.logout">退出登录</span></a></li>
                     </ul>
                 </div>
             </div>
@@ -82,13 +153,13 @@
         <div class="container">
             <div class="row align-items-center">
                 <div class="col-md-8">
-                    <h1><i class="fas fa-crown"></i> 超级管理员系统控制台</h1>
-                    <p class="mb-0">Crystal-Tenso 专属系统管理界面 - 拥有最高权限</p>
+                    <h1><i class="fas fa-crown"></i> <span data-i18n="admin.system.title">超级管理员系统控制台</span></h1>
+                    <p class="mb-0" data-i18n="admin.system.subtitle">Crystal-Tenso 专属系统管理界面 - 拥有最高权限</p>
                 </div>
                 <div class="col-md-4 text-end">
                     <div class="alert alert-warning mb-0">
                         <i class="fas fa-exclamation-triangle"></i> 
-                        <strong>警告：</strong>此界面仅限超级管理员使用
+                        <strong data-i18n="common.warning">警告：</strong> <span data-i18n="admin.system.warning">此界面仅限超级管理员使用</span>
                     </div>
                 </div>
             </div>
@@ -103,10 +174,10 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between">
                             <div>
-                                <h6 class="card-title text-muted">系统版本</h6>
+                                <h6 class="card-title text-muted" data-i18n="admin.system.version">系统版本</h6>
                                 <div class="system-metric text-primary">2.0.0</div>
                                 <small class="text-success">
-                                    <span class="status-indicator status-healthy"></span>最新版本
+                                    <span class="status-indicator status-healthy"></span><span data-i18n="admin.system.latest">最新版本</span>
                                 </small>
                             </div>
                             <div class="align-self-center">
@@ -122,10 +193,10 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between">
                             <div>
-                                <h6 class="card-title text-muted">系统运行时间</h6>
+                                <h6 class="card-title text-muted" data-i18n="admin.system.uptime">系统运行时间</h6>
                                 <div class="system-metric text-success">24h 15m</div>
                                 <small class="text-success">
-                                    <span class="status-indicator status-healthy"></span>运行正常
+                                    <span class="status-indicator status-healthy"></span><span data-i18n="admin.system.running">运行正常</span>
                                 </small>
                             </div>
                             <div class="align-self-center">
@@ -141,10 +212,10 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between">
                             <div>
-                                <h6 class="card-title text-muted">活跃用户数</h6>
+                                <h6 class="card-title text-muted" data-i18n="admin.system.active-users">活跃用户数</h6>
                                 <div class="system-metric text-info">127</div>
                                 <small class="text-info">
-                                    <span class="status-indicator status-healthy"></span>在线用户
+                                    <span class="status-indicator status-healthy"></span><span data-i18n="admin.system.online">在线用户</span>
                                 </small>
                             </div>
                             <div class="align-self-center">
@@ -160,10 +231,10 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between">
                             <div>
-                                <h6 class="card-title text-muted">待处理任务</h6>
+                                <h6 class="card-title text-muted" data-i18n="admin.system.pending-tasks">待处理任务</h6>
                                 <div class="system-metric text-warning">3</div>
                                 <small class="text-warning">
-                                    <span class="status-indicator status-warning"></span>需要关注
+                                    <span class="status-indicator status-warning"></span><span data-i18n="admin.system.needs-attention">需要关注</span>
                                 </small>
                             </div>
                             <div class="align-self-center">
@@ -454,6 +525,8 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- 国际化系统 -->
+    <script src="{{ url_for('static', filename='js/i18n-system.js') }}"></script>
     
     <script>
         // 初始化图表
@@ -665,6 +738,31 @@
         document.addEventListener('DOMContentLoaded', function() {
             initCharts();
             addLogEntry('INFO: 超级管理员控制台已加载');
+            
+            // 添加国家选择-语言映射
+            document.querySelectorAll('.language-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const lang = this.getAttribute('data-lang');
+                    const country = this.getAttribute('data-country');
+                    
+                    // 设置语言
+                    window.QACMF_I18N.setLanguage(lang);
+                    
+                    // 关闭下拉菜单
+                    document.getElementById('languageDropdown').classList.remove('show');
+                });
+            });
+            
+            // 语言选择器点击事件
+            document.getElementById('languageBtn').addEventListener('click', function(e) {
+                e.stopPropagation();
+                document.getElementById('languageDropdown').classList.toggle('show');
+            });
+            
+            // 点击外部区域关闭语言选择器
+            document.addEventListener('click', function() {
+                document.getElementById('languageDropdown').classList.remove('show');
+            });
         });
     </script>
 </body>
