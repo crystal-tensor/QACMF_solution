@@ -34,7 +34,6 @@ class I18n {
             'nav.home': 'Home',
             'nav.features': 'Features',
             'nav.products': 'Products',
-            'nav.contact': 'Contact',
             'nav.get-started': 'Get Started',
 
             // 语言选择
@@ -99,14 +98,9 @@ class I18n {
             'products.admin.feature5': 'Advanced Configuration',
 
             // 页脚
-            'footer.company': 'Shanghai WaveFunction Information Technology Co., Ltd.',
-            'footer.description': 'Leading provider of quantum-safe cryptographic solutions for enterprise digital transformation.',
             'footer.api-docs': 'API Documentation',
             'footer.resources': 'Resources',
-            'footer.documentation': 'Documentation',
-            'footer.contact': 'Contact',
-            'footer.location': 'Shanghai, China',
-            'footer.copyright': '© 2024 Shanghai WaveFunction Information Technology Co., Ltd. All rights reserved.',
+            'footer.documentation': 'Documentation'
         };
 
         // 中文翻译
@@ -118,7 +112,6 @@ class I18n {
             'nav.home': '首页',
             'nav.features': '特性',
             'nav.products': '产品',
-            'nav.contact': '联系我们',
             'nav.get-started': '开始使用',
 
             'lang.current': '中文',
@@ -178,14 +171,9 @@ class I18n {
             'products.admin.feature4': '审计与合规',
             'products.admin.feature5': '高级配置',
 
-            'footer.company': '上海量粒波信息科技有限公司',
-            'footer.description': '企业数字化转型抗量子密码解决方案的领先提供商。',
             'footer.api-docs': 'API文档',
             'footer.resources': '资源',
-            'footer.documentation': '文档',
-            'footer.contact': '联系方式',
-            'footer.location': '中国上海',
-            'footer.copyright': '© 2024 上海量粒波信息科技有限公司。保留所有权利。',
+            'footer.documentation': '文档'
         };
 
         // 日语翻译
@@ -194,16 +182,13 @@ class I18n {
             'nav.home': 'ホーム',
             'nav.features': '機能',
             'nav.products': '製品',
-            'nav.contact': 'お問い合わせ',
             'nav.get-started': '始める',
             'lang.current': '日本語',
             'hero.title': '量子安全暗号移行フレームワーク',
             'hero.subtitle': '先進的なマルチレベルプラガブルアルゴリズムホットローディングシステムで、量子脅威からデジタルインフラを保護します。',
             'hero.learn-more': '詳細を見る',
             'features.title': 'なぜQACMFを選ぶのか？',
-            'features.subtitle': '現代企業向けの先進的な量子安全暗号ソリューション',
-            'footer.company': '上海量粒波信息科技有限公司',
-            'footer.location': '中国上海'
+            'features.subtitle': '現代企業向けの先進的な量子安全暗号ソリューション'
         };
 
         // 法语翻译
@@ -212,16 +197,13 @@ class I18n {
             'nav.home': 'Accueil',
             'nav.features': 'Fonctionnalités',
             'nav.products': 'Produits',
-            'nav.contact': 'Contact',
             'nav.get-started': 'Commencer',
             'lang.current': 'Français',
             'hero.title': 'Framework de Migration Cryptographique Quantique-Sûr',
             'hero.subtitle': 'Protégez votre infrastructure numérique contre les menaces quantiques avec notre système avancé de chargement à chaud d\'algorithmes enfichables multi-niveaux.',
             'hero.learn-more': 'En Savoir Plus',
             'features.title': 'Pourquoi Choisir QACMF?',
-            'features.subtitle': 'Solutions cryptographiques quantique-sûres avancées pour les entreprises modernes',
-            'footer.company': 'Shanghai WaveFunction Information Technology Co., Ltd.',
-            'footer.location': 'Shanghai, Chine'
+            'features.subtitle': 'Solutions cryptographiques quantique-sûres avancées pour les entreprises modernes'
         };
 
         // 德语翻译
@@ -229,13 +211,11 @@ class I18n {
             'nav.home': 'Startseite',
             'nav.features': 'Funktionen',
             'nav.products': 'Produkte',
-            'nav.contact': 'Kontakt',
             'nav.get-started': 'Loslegen',
             'lang.current': 'Deutsch',
             'hero.title': 'Quantensicheres Kryptographisches Migrations-Framework',
             'hero.learn-more': 'Mehr Erfahren',
-            'features.title': 'Warum QACMF Wählen?',
-            'footer.location': 'Shanghai, China'
+            'features.title': 'Warum QACMF Wählen?'
         };
 
         // 西班牙语翻译
@@ -243,13 +223,11 @@ class I18n {
             'nav.home': 'Inicio',
             'nav.features': 'Características',
             'nav.products': 'Productos',
-            'nav.contact': 'Contacto',
             'nav.get-started': 'Comenzar',
             'lang.current': 'Español',
             'hero.title': 'Marco de Migración Criptográfica Cuántico-Segura',
             'hero.learn-more': 'Saber Más',
-            'features.title': '¿Por Qué Elegir QACMF?',
-            'footer.location': 'Shanghai, China'
+            'features.title': '¿Por Qué Elegir QACMF?'
         };
 
         // 俄语翻译
@@ -257,13 +235,11 @@ class I18n {
             'nav.home': 'Главная',
             'nav.features': 'Возможности',
             'nav.products': 'Продукты',
-            'nav.contact': 'Контакты',
             'nav.get-started': 'Начать',
             'lang.current': 'Русский',
             'hero.title': 'Квантово-Безопасная Криптографическая Миграционная Платформа',
             'hero.learn-more': 'Узнать Больше',
-            'features.title': 'Почему Выбрать QACMF?',
-            'footer.location': 'Шанхай, Китай'
+            'features.title': 'Почему Выбрать QACMF?'
         };
 
         // 韩语翻译
@@ -271,13 +247,11 @@ class I18n {
             'nav.home': '홈',
             'nav.features': '기능',
             'nav.products': '제품',
-            'nav.contact': '연락처',
             'nav.get-started': '시작하기',
             'lang.current': '한국어',
             'hero.title': '양자 안전 암호화 마이그레이션 프레임워크',
             'hero.learn-more': '더 알아보기',
-            'features.title': '왜 QACMF를 선택해야 할까요?',
-            'footer.location': '중국 상하이'
+            'features.title': '왜 QACMF를 선택해야 할까요?'
         };
 
         // 阿拉伯语翻译
@@ -285,13 +259,11 @@ class I18n {
             'nav.home': 'الرئيسية',
             'nav.features': 'الميزات',
             'nav.products': 'المنتجات',
-            'nav.contact': 'اتصل بنا',
             'nav.get-started': 'ابدأ',
             'lang.current': 'العربية',
             'hero.title': 'إطار عمل الهجرة التشفيرية الآمنة كمياً',
             'hero.learn-more': 'اعرف المزيد',
-            'features.title': 'لماذا تختار QACMF؟',
-            'footer.location': 'شنغهاي، الصين'
+            'features.title': 'لماذا تختار QACMF؟'
         };
 
         // 葡萄牙语翻译
@@ -299,13 +271,11 @@ class I18n {
             'nav.home': 'Início',
             'nav.features': 'Recursos',
             'nav.products': 'Produtos',
-            'nav.contact': 'Contato',
             'nav.get-started': 'Começar',
             'lang.current': 'Português',
             'hero.title': 'Framework de Migração Criptográfica Quântico-Segura',
             'hero.learn-more': 'Saiba Mais',
-            'features.title': 'Por Que Escolher QACMF?',
-            'footer.location': 'Xangai, China'
+            'features.title': 'Por Que Escolher QACMF?'
         };
 
         // 意大利语翻译
@@ -313,13 +283,11 @@ class I18n {
             'nav.home': 'Home',
             'nav.features': 'Caratteristiche',
             'nav.products': 'Prodotti',
-            'nav.contact': 'Contatti',
             'nav.get-started': 'Inizia',
             'lang.current': 'Italiano',
             'hero.title': 'Framework di Migrazione Crittografica Quantum-Safe',
             'hero.learn-more': 'Scopri di Più',
-            'features.title': 'Perché Scegliere QACMF?',
-            'footer.location': 'Shanghai, Cina'
+            'features.title': 'Perché Scegliere QACMF?'
         };
 
         // 繁体中文翻译
@@ -327,13 +295,11 @@ class I18n {
             'nav.home': '首頁',
             'nav.features': '特性',
             'nav.products': '產品',
-            'nav.contact': '聯絡我們',
             'nav.get-started': '開始使用',
             'lang.current': '繁體中文',
             'hero.title': '抗量子密碼遷移框架',
             'hero.learn-more': '了解更多',
-            'features.title': '為什麼選擇QACMF？',
-            'footer.location': '中國上海'
+            'features.title': '為什麼選擇QACMF？'
         };
 
         const setupTranslations = {
